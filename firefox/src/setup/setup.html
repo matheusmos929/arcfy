@@ -48,11 +48,12 @@
           ↓ Download userChrome.css
         </button>
         <details class="manual-details">
-          <summary>Show manual 3-step instructions</summary>
+          <summary>Show manual 4-step instructions (recommended on macOS)</summary>
           <ol>
-            <li>Open <code>about:config</code> and set <code>toolkit.legacyUserProfileCustomizations.stylesheets</code> to <strong>true</strong>.</li>
-            <li>Open <code>about:support</code> → <strong>Profile Folder</strong> → <strong>Show in Finder / Open Folder</strong>.</li>
-            <li>Create a folder named <code>chrome</code>, drop <code>userChrome.css</code> inside, and restart Firefox.</li>
+            <li>Click <strong>Download userChrome.css</strong> above (make sure the filename is exactly <code>userChrome.css</code>).</li>
+            <li>Open <code>about:profiles</code>, find your active profile, and click <strong>Open in Finder / Open Folder</strong> next to <strong>Root Directory</strong>.</li>
+            <li><strong>Important on macOS:</strong> double-click <em>inside</em> your highlighted <code>.default-release</code> folder first, create a <code>chrome</code> folder inside it, and drop <code>userChrome.css</code> there (<code>Profiles/&lt;profile&gt;/chrome/userChrome.css</code>).</li>
+            <li>Open <code>about:config</code>, set <code>toolkit.legacyUserProfileCustomizations.stylesheets</code> to <strong>true</strong>, then fully quit (<code>Cmd+Q</code>) and reopen Firefox.</li>
           </ol>
         </details>
       </div>

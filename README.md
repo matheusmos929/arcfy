@@ -85,11 +85,19 @@
 #### Permanent 1-Click Install *(Signed by Mozilla)*
 1. Download **[arcfy-1.0.0.xpi](https://github.com/matheusmos929/arcfy/raw/main/arcfy-1.0.0.xpi)** (or drag-and-drop `arcfy-1.0.0.xpi` from this repo straight into Firefox).
 2. Click **Add** when Firefox prompts to install **Arcfy**. It stays installed permanently across restarts!
-3. *(Optional, for the full frameless Arc look)* Install `firefox/userChrome.css` (automatically backs up any existing `userChrome.css`):
-   - **macOS:** Double-click `firefox/install-theme.command` (or run `"./firefox/install-theme.command"` in Terminal), then fully quit (`Cmd+Q`) and reopen Firefox.
+3. *(Optional, for the full frameless Arc look)* Install **[firefox/userChrome.css](https://github.com/matheusmos929/arcfy/raw/main/firefox/userChrome.css)**:
+   - **macOS (Recommended, No Terminal Needed):**
+     > **Why manual on macOS?** Newer macOS versions block Terminal from accessing `~/Library/Application Support/Firefox/Profiles` (`Operation not permitted`) unless Terminal has Full Disk Access, and macOS strips execute permissions from downloaded `.command` files.
+     1. Download **[userChrome.css](https://github.com/matheusmos929/arcfy/raw/main/firefox/userChrome.css)** (or click **Download userChrome.css** in Arcfy's `★` Setup tab). Make sure the filename is exactly `userChrome.css` (no `(1)` suffix).
+     2. In Firefox, open **`about:profiles`**. Under your active profile (*"This is the profile in use"*), click **Open in Finder** next to **Root Directory** (not *Local Directory*).
+     3. **Important:** macOS highlights your profile folder inside `Profiles` rather than opening inside it. **Double-click to open your `.default-release` profile folder**, create a folder named **`chrome`** inside it, and drop **`userChrome.css`** in there.
+        The final path must look like:
+        `Firefox > Profiles > xxxxxxxx.default-release > chrome > userChrome.css`
+     4. Open **`about:config`** in Firefox, search for `toolkit.legacyUserProfileCustomizations.stylesheets`, and toggle it to **`true`**.
+     5. Fully quit Firefox (**`Cmd + Q`**) and reopen it.
+     *(If Terminal already has Full Disk Access in System Settings -> Privacy & Security -> Full Disk Access, you can also run `zsh firefox/install-theme.command`.)*
    - **Windows:** Double-click `firefox/install-theme.bat`, then restart Firefox.
    - **Linux:** Run `./firefox/install-theme.sh`, then restart Firefox.
-   - **Manual:** Open the **Setup** tab (`★` icon in the bottom-right of the sidebar) to copy a 1-line command or download `userChrome.css`.
 
 #### Developer / Unpacked Install
 1. Clone this repository.
@@ -102,10 +110,7 @@ Click the **`★` Setup** icon in the bottom-right of the sidebar → **Export B
 ### Uninstalling the Firefox Theme
 Because Firefox extensions are sandboxed from disk, uninstalling Arcfy automatically opens this guide so you can restore Firefox's default top tabs and address bar in one step:
 
-- **macOS:** Double-click `firefox/uninstall-theme.command`, or paste in Terminal:
-  ```bash
-  for P in "$HOME/Library/Application Support/Firefox/Profiles/"*; do [ -f "$P/chrome/userChrome.css.pre-arcfy.bak" ] && mv "$P/chrome/userChrome.css.pre-arcfy.bak" "$P/chrome/userChrome.css" || rm -f "$P/chrome/userChrome.css"; done
-  ```
+- **macOS:** Open **`about:profiles`** -> click **Open in Finder** next to your active profile's **Root Directory** -> double-click inside your `.default-release` folder -> delete `chrome/userChrome.css` (or restore `userChrome.css.pre-arcfy.bak` if present). If Terminal has Full Disk Access, you can also run `zsh firefox/uninstall-theme.command`.
 - **Windows:** Double-click `firefox/uninstall-theme.bat`, or paste in PowerShell:
   ```powershell
   Get-ChildItem "$env:APPDATA\Mozilla\Firefox\Profiles" -Directory | ForEach-Object { $c="$($_.FullName)\chrome\userChrome.css"; if (Test-Path "$c.pre-arcfy.bak") { Move-Item "$c.pre-arcfy.bak" $c -Force } elseif (Test-Path $c) { Remove-Item $c -Force } }

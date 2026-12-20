@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to Arcfy · Setup</title>
+  <link rel="stylesheet" href="setup.css" />
+</head>
+<body>
+  <div class="setup-shell">
+    <header class="hero">
+      <div class="badge">Arcfy · Firefox Edition</div>
+      <h1>Make Firefox look &amp; feel like Arc</h1>
+      <p class="subtitle">
+        Your native Left Sidebar, Container-isolated Spaces, and Live Easels are ready.
+        Run this one-time step to hide Firefox's top tab bar and auto-hide the address bar.
+      </p>
+    </header>
+
+    <main class="card">
+      <div class="card-header">
+        <div>
+          <h2>1-Command Arc Frame Setup</h2>
+          <p class="card-desc">
+            Automatically installs <code>userChrome.css</code> into your Firefox profile and enables custom stylesheets.
+          </p>
+        </div>
+        <div class="os-tabs" role="tablist">
+          <button class="os-tab" data-os="mac" type="button">macOS</button>
+          <button class="os-tab" data-os="win" type="button">Windows</button>
+          <button class="os-tab" data-os="linux" type="button">Linux</button>
+        </div>
+      </div>
+
+      <div class="cmd-box">
+        <pre id="cmd-preview" class="cmd-preview">Loading command...</pre>
+        <button id="btn-copy-cmd" class="primary-btn" type="button">Copy Command</button>
+      </div>
+
+      <p id="os-hint" class="os-hint"></p>
+
+      <div class="divider-row">
+        <span>or prefer manual install?</span>
+      </div>
+
+      <div class="manual-row">
+        <button id="btn-download-css" class="secondary-btn" type="button">
+          ↓ Download userChrome.css
+        </button>
+        <details class="manual-details">
+          <summary>Show manual 3-step instructions</summary>
+          <ol>
+            <li>Open <code>about:config</code> and set <code>toolkit.legacyUserProfileCustomizations.stylesheets</code> to <strong>true</strong>.</li>
+            <li>Open <code>about:support</code> → <strong>Profile Folder</strong> → <strong>Show in Finder / Open Folder</strong>.</li>
+            <li>Create a folder named <code>chrome</code>, drop <code>userChrome.css</code> inside, and restart Firefox.</li>
+          </ol>
+        </details>
+      </div>
+    </main>
+
+    <section class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">✦</div>
+        <h3>Isolated Spaces</h3>
+        <p>Every Space has its own Firefox Container—sign into separate Google, Outlook &amp; ClickUp accounts in one window.</p>
+        <span class="kbd-hint">Two-finger swipe · Alt+Shift+←/→</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">▣</div>
+        <h3>Live Arc Easels</h3>
+        <p>Drop real-time blinking web captures or import your existing <code>arc.net/e/...</code> Easels in one click.</p>
+        <span class="kbd-hint">Camera or ↓ Import icon in sidebar</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">◧</div>
+        <h3>Frameless Window</h3>
+        <p>After restarting Firefox, the top tabs vanish and the address bar auto-hides until you press <code>Cmd+L</code> or hover the top edge.</p>
+        <span class="kbd-hint">Cmd+Shift+S toggles sidebar</span>
+      </div>
+    </section>
+
+    <footer class="footer-actions">
+      <button id="btn-open-easel" class="secondary-btn" type="button">Open Welcome Easel</button>
+      <button id="btn-finish" class="primary-btn" type="button">Done, Start Browsing</button>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="setup.js"></script>
+</body>
+</html>

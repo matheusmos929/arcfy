@@ -1,0 +1,84 @@
+{
+  "manifest_version": 3,
+  "name": "Arcfy (Firefox)",
+  "version": "1.0.0",
+  "description": "Arcfy Firefox — Native Left Sidebar, Container-isolated Spaces with independent logins, nested Folders, Live Arc Easels, Capture editor, and Arc Boosts.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "arcfy@local",
+      "strict_min_version": "121.0"
+    }
+  },
+  "permissions": [
+    "tabs",
+    "tabHide",
+    "contextualIdentities",
+    "cookies",
+    "storage",
+    "unlimitedStorage",
+    "activeTab",
+    "scripting",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["src/background/background.js"],
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/boost-runtime.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "sidebar_action": {
+    "default_title": "Arcfy",
+    "default_panel": "src/sidepanel/sidepanel.html",
+    "default_icon": {
+      "16": "assets/icon-16.png",
+      "48": "assets/icon-48.png",
+      "128": "assets/icon-128.png"
+    },
+    "open_at_install": true
+  },
+  "action": {
+    "default_title": "Toggle Arcfy Left Sidebar",
+    "default_icon": {
+      "16": "assets/icon-16.png",
+      "48": "assets/icon-48.png",
+      "128": "assets/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icon-16.png",
+    "48": "assets/icon-48.png",
+    "128": "assets/icon-128.png"
+  },
+  "commands": {
+    "prev-space": {
+      "suggested_key": {
+        "default": "Alt+Shift+Left",
+        "mac": "Alt+Shift+Left"
+      },
+      "description": "Switch to previous isolated Space"
+    },
+    "next-space": {
+      "suggested_key": {
+        "default": "Alt+Shift+Right",
+        "mac": "Alt+Shift+Right"
+      },
+      "description": "Switch to next isolated Space"
+    },
+    "_execute_sidebar_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "Command+Shift+S"
+      },
+      "description": "Toggle Arcfy Left Sidebar"
+    }
+  }
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arc Easel</title>
+  <link rel="stylesheet" href="easel.css" />
+</head>
+<body>
+  <div id="easel-app" class="easel-app">
+    <!-- Top Floating Header -->
+    <header class="easel-header">
+      <div class="header-left">
+        <span class="easel-logo" aria-hidden="true">▣</span>
+        <input id="easel-title" class="easel-title-input" type="text" value="Untitled Easel" spellcheck="false" />
+        <span id="save-status" class="save-status">Saved</span>
+      </div>
+      <div class="header-right">
+        <button id="btn-grid" class="pill-btn" title="Toggle dot grid">Grid</button>
+        <button id="btn-import-arc" class="pill-btn" title="Import a shared Arc Easel from arc.net/e/...">Import Arc</button>
+        <button id="btn-export" class="pill-btn" title="Export Easel JSON">Export</button>
+        <button id="btn-import" class="pill-btn" title="Import Easel JSON">Import</button>
+        <input id="import-file" type="file" accept="application/json" hidden />
+        <div class="zoom-controls">
+          <button id="btn-zoom-out" class="icon-pill" title="Zoom out">−</button>
+          <button id="btn-zoom-reset" class="zoom-label" title="Reset view">100%</button>
+          <button id="btn-zoom-in" class="icon-pill" title="Zoom in">+</button>
+        </div>
+        <button id="btn-play-mode" class="play-btn" title="Toggle Play / Edit Mode">Play</button>
+      </div>
+    </header>
+
+    <!-- Infinite Canvas Viewport -->
+    <main id="canvas-viewport" class="canvas-viewport show-grid">
+      <div id="canvas-world" class="canvas-world">
+        <!-- SVG layer for freehand strokes & arrows -->
+        <svg id="vector-layer" class="vector-layer" width="8000" height="8000" viewBox="-4000 -4000 8000 8000">
+          <defs>
+            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="8" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="context-stroke" />
+            </marker>
+          </defs>
+          <g id="strokes-group"></g>
+          <g id="arrows-group"></g>
+          <g id="draft-group"></g>
+        </svg>
+
+        <!-- HTML items layer (Captures, Notes, Text, Shapes, Images) -->
+        <div id="items-layer" class="items-layer"></div>
+      </div>
+    </main>
+
+    <!-- Bottom Floating Arc Toolbar -->
+    <nav id="easel-toolbar" class="easel-toolbar" aria-label="Easel Tools">
+      <button class="tool-btn active" data-tool="select" title="Select & Move (V)">
+        <span>↖</span><small>Select</small>
+      </button>
+      <button class="tool-btn" data-tool="text" title="Add Text (T)">
+        <span>T</span><small>Text</small>
+      </button>
+      <button class="tool-btn" data-tool="note" title="Add Sticky Note (N)">
+        <span>▤</span><small>Note</small>
+      </button>
+      <button class="tool-btn" data-tool="shape" title="Add Frame / Shape (R)">
+        <span>▢</span><small>Frame</small>
+      </button>
+      <button class="tool-btn" data-tool="arrow" title="Draw Arrow (A)">
+        <span>↗</span><small>Arrow</small>
+      </button>
+      <button class="tool-btn" data-tool="draw" title="Freehand Pen (D)">
+        <span>✎</span><small>Draw</small>
+      </button>
+
+      <span class="toolbar-sep"></span>
+
+      <div id="color-swatches" class="color-swatches" title="Accent / Ink Color"></div>
+
+      <span class="toolbar-sep"></span>
+
+      <button id="btn-add-image" class="tool-btn" title="Insert image (or paste with Cmd+V)">
+        <span>🖼</span><small>Image</small>
+      </button>
+      <input id="image-file" type="file" accept="image/*" hidden />
+    </nav>
+
+    <div id="easel-toast" class="easel-toast hidden"></div>
+  </div>
+
+  <script type="module" src="easel.js"></script>
+</body>
+</html>

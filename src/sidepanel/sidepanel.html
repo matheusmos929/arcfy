@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Arcfy</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div id="app" class="sidebar-shell">
+    <!-- Arc-style URL Pill & Site Control Center -->
+    <header class="top-bar">
+      <form id="omnibox-form" class="omnibox-wrap" autocomplete="off">
+        <input
+          id="omnibox-input"
+          type="text"
+          placeholder="Search or enter URL..."
+          spellcheck="false"
+        />
+        <div class="url-inline-actions">
+          <button id="btn-copy-url" class="url-pill-btn" type="button" title="Copy current URL">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+          </button>
+          <button id="btn-site-menu" class="url-pill-btn control-btn" type="button" title="Site Controls (Boost, Capture, Easel)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4"/>
+              <line x1="8" y1="9" x2="16" y2="9"/>
+              <circle cx="11" cy="9" r="1.5" fill="currentColor"/>
+              <line x1="8" y1="15" x2="16" y2="15"/>
+              <circle cx="14" cy="15" r="1.5" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <!-- Arc Site Control Center Popover -->
+      <div id="site-popover" class="site-popover hidden" role="menu">
+        <div class="popover-nav-row">
+          <button id="btn-nav-back" class="pop-nav-btn" type="button" title="Back">←</button>
+          <button id="btn-nav-forward" class="pop-nav-btn" type="button" title="Forward">→</button>
+          <button id="btn-nav-reload" class="pop-nav-btn" type="button" title="Reload">↻</button>
+        </div>
+        <div class="popover-sep"></div>
+        <button id="btn-boost" class="popover-item" type="button">
+          <span class="pop-icon">✦</span>
+          <span>Boost this Site</span>
+        </button>
+        <button id="btn-capture" class="popover-item" type="button">
+          <span class="pop-icon">📷</span>
+          <span>Capture Page</span>
+        </button>
+        <button id="btn-new-easel" class="popover-item" type="button">
+          <span class="pop-icon">▣</span>
+          <span>New Easel</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Persistent Favorites Grid -->
+    <section class="favorites-section" aria-label="Favorites">
+      <div id="favorites-grid" class="favorites-grid"></div>
+    </section>
+
+    <!-- Swipeable Space Viewport -->
+    <main id="space-viewport" class="space-viewport" aria-label="Workspace">
+      <div id="swipe-hint-left" class="swipe-hint swipe-hint-left"></div>
+      <div id="swipe-hint-right" class="swipe-hint swipe-hint-right"></div>
+
+      <div id="space-track" class="space-track">
+        <!-- Space Header -->
+        <div class="space-header">
+          <div class="space-title-group">
+            <span id="space-icon" class="space-icon">✦</span>
+            <h1 id="space-name" class="space-name">Personal</h1>
+          </div>
+          <div class="space-header-actions">
+            <button id="btn-new-folder" class="subtle-pill" title="New Folder in this Space">
+              + Folder
+            </button>
+            <button id="btn-pin-current" class="subtle-pill" title="Pin active tab to this Space">
+              + Pin
+            </button>
+            <button id="btn-space-theme" class="icon-btn sm" title="Space settings & theme">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pinned Tabs & Easels -->
+        <section class="list-section">
+          <div id="pinned-list" class="tab-list"></div>
+        </section>
+
+        <!-- Divider with Clear Today Tabs -->
+        <div class="arc-divider">
+          <span class="divider-line"></span>
+          <button id="btn-clear-today" class="clear-btn" title="Archive and close unpinned Today tabs">
+            Clear
+          </button>
+        </div>
+
+        <!-- Today Tabs -->
+        <section class="list-section today-section">
+          <button id="btn-inline-new-tab" class="new-tab-row">
+            <span class="plus-glyph">+</span>
+            <span>New Tab</span>
+          </button>
+          <div id="today-list" class="tab-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom Space Switcher Dock -->
+    <footer class="space-dock">
+      <div id="space-dots" class="space-dots"></div>
+      <div class="dock-right">
+        <button id="btn-pin-drawer" class="icon-btn sm hidden" title="Pin / Auto-hide Left Sidebar (Cmd+Shift+S)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <line x1="9" y1="3" x2="9" y2="21"/>
+          </svg>
+        </button>
+        <span class="swipe-tip" title="Two-finger swipe left or right anywhere on the sidebar to switch Spaces">⇄ Swipe</span>
+        <button id="btn-add-space" class="icon-btn sm" title="Create new Space">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Space Settings / New Space Modal -->
+  <div id="space-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="space-modal-title">Edit Space</h2>
+      <label class="field-label">
+        Space Name
+        <input id="space-modal-name" type="text" maxlength="24" placeholder="e.g. Work" />
+      </label>
+      <label class="field-label">
+        Header Title <span class="field-hint">(optional — overrides top label)</span>
+        <input id="space-modal-header" type="text" maxlength="32" placeholder="Same as Space Name" />
+      </label>
+      <label class="field-label">
+        Icon or Emoji
+        <div class="icon-custom-row">
+          <input id="space-modal-icon-input" type="text" maxlength="4" placeholder="✦" />
+          <button id="btn-upload-space-icon" class="ghost-btn sm-btn" type="button">Upload Image</button>
+          <input id="space-icon-file" type="file" accept="image/*" hidden />
+          <img id="space-icon-preview" class="space-icon-preview hidden" alt="" />
+        </div>
+        <div id="icon-picker" class="icon-picker"></div>
+      </label>
+      <label class="field-label">
+        Theme
+        <div class="theme-row">
+          <div id="theme-picker" class="theme-picker"></div>
+          <input id="space-modal-color" type="color" class="custom-theme-color" title="Custom theme color" />
+        </div>
+      </label>
+      <div class="modal-actions">
+        <button id="btn-delete-space" class="danger-btn hidden" type="button">Delete</button>
+        <div class="modal-actions-right">
+          <button id="btn-modal-cancel" class="ghost-btn" type="button">Cancel</button>
+          <button id="btn-modal-save" class="primary-btn" type="button">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

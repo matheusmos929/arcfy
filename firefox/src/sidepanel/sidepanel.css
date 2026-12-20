@@ -337,13 +337,30 @@ html, body {
   padding: 4px 10px 10px;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
   will-change: transform, opacity;
 }
 
+.space-track:hover {
+  scrollbar-color: rgba(255, 255, 255, 0.32) transparent;
+}
+
 .space-track::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+  width: 5px;
+}
+
+.space-track::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.space-track::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+.space-track::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.34);
 }
 
 .swipe-hint {

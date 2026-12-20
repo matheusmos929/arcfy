@@ -132,6 +132,24 @@ Then fully quit and reopen Firefox!
 
 ---
 
+## Troubleshooting & Workarounds
+
+- **macOS: `userChrome.css` did not hide the top tabs after restarting**
+  - **Check the folder depth:** On `about:profiles`, clicking *Open in Finder* highlights your `.default-release` folder inside `Profiles` rather than opening inside it. Make sure the file is at `Profiles/<your-profile>.default-release/chrome/userChrome.css` (not `Profiles/chrome/userChrome.css`).
+  - **Check Root vs. Local Directory:** Always use **Root Directory** (inside `Application Support/Firefox/Profiles`), not *Local Directory* (inside `Caches`).
+  - **Check the exact filename:** Must be `userChrome.css` (capital `C`, no `(1)` suffix, no `.txt` extension).
+  - **Fully quit Firefox:** Press **`Cmd + Q`** (closing the window with the red X leaves Firefox running on macOS) and reopen it.
+- **macOS: Terminal returns `zsh: no matches found` or `Operation not permitted`**
+  - Newer macOS versions block Terminal from reading `~/Library/Application Support/Firefox/Profiles`. Use the manual Finder steps above, or grant Terminal access in **System Settings -> Privacy & Security -> Full Disk Access**, then reopen Terminal.
+- **macOS: Double-clicking `install-theme.command` says "you do not have appropriate access privileges"**
+  - macOS strips execute permissions from `.command` files when downloaded or shared over chat/AirDrop. Use the manual Finder steps above, or run `zsh firefox/install-theme.command` from Terminal (after granting Full Disk Access).
+- **Arcfy sidebar is closed after restarting Firefox**
+  - Press **`Cmd + Shift + S`** (macOS) or **`Alt + Shift + S`** (Windows/Linux) to toggle the Left Sidebar back open.
+- **A Live Easel capture shows blank or won't refresh**
+  - Toggle the **● Live** button off and on, or switch to **Play** mode to interact directly. Sites with strict JavaScript frame-busters can still be kept as static snapshots or opened in one click via the capture card's link button.
+
+---
+
 ## Keyboard Shortcuts
 
 | Action | macOS | Windows / Linux |

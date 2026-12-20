@@ -351,8 +351,8 @@ function renderFavorites() {
         showToast('Already in Space Favorites');
         return;
       }
-      if (spaceFavs.length >= 12) {
-        showToast('Favorites is full (max 12)');
+      if (spaceFavs.length >= 20) {
+        showToast('Favorites is full (max 20)');
         return;
       }
       spaceFavs.push({
@@ -376,8 +376,8 @@ function renderFavorites() {
         showToast('Already in Space Favorites');
         return;
       }
-      if (spaceFavs.length >= 12) {
-        showToast('Favorites is full (max 12)');
+      if (spaceFavs.length >= 20) {
+        showToast('Favorites is full (max 20)');
         return;
       }
       removeFromTree(space.pinned, dragPayload.itemId);

@@ -513,6 +513,188 @@ function openFavoriteContextMenu(e, fav, space) {
   ]);
 }
 
+function getTabOverride(tabId) {
+  return state?.tabOverrides?.[tabId] || null;
+}
+
+function setTabOverride(tabId, patch) {
+  if (!state.tabOverrides || typeof state.tabOverrides !== 'object') {
+    state.tabOverrides = {};
+  }
+  state.tabOverrides[tabId] = { ...(state.tabOverrides[tabId] || {}), ...patch };
+}
+
+function openTodayTabContextMenu(e, tab, space, spaceTabs, tabIndex) {
+  e.preventDefault();
+  e.stopPropagation();
+  const isMuted = Boolean(tab.mutedInfo?.muted);
+  const override = getTabOverride(tab.id);
+  const tabsBelow = spaceTabs.slice(tabIndex + 1);
+  const otherSpaces = state.spaces.filter((s) => s.id !== space.id);
+
+  const moveTargets = [
+    {
+      label: '★ Favorites',
+      action: async () => {
+        const spaceFavs = getSpaceFavorites(space);
+        if (spaceFavs.length >= 20) {
+          showToast('Favorites is full (max 20)');
+          return;
+        }
+        if (!tab.url || /^(chrome|edge|about):/i.test(tab.url)) return;
+        if (!isFavoriteTab(tab, spaceFavs)) {
+          spaceFavs.push({
+            id: uid('fav'),
+            title: override?.title || tab.title || tab.url,
+            url: tab.url,
+            favicon: tab.favIconUrl || '',
+            customIcon: override?.customIcon || '',
+            tabId: tab.id
+          });
+          await saveState(state);
+          renderSpaceContent();
+          showToast('Moved to Space Favorites');
+        }
+      }
+    },
+    {
+      label: '↑ Pinned in this Space',
+      action: async () => {
+        if (!tab.url) return;
+        space.pinned.push({
+          id: uid('pin'),
+          type: 'tab',
+          title: override?.title || tab.title || tab.url,
+          url: tab.url,
+          favicon: tab.favIconUrl || '',
+          customIcon: override?.customIcon || '',
+          tabId: tab.id
+        });
+        await saveState(state);
+        renderSpaceContent();
+        showToast('Pinned to Space');
+      }
+    },
+    ...otherSpaces.map((target) => ({
+      label: `${target.icon || '✦'} ${target.name}`,
+      action: async () => {
+        space.tabIds = space.tabIds.filter((id) => id !== tab.id);
+        if (!target.tabIds.includes(tab.id)) target.tabIds.push(tab.id);
+        await saveState(state);
+        renderSpaceContent();
+        showToast(`Moved to ${target.name}`);
+      }
+    }))
+  ];
+
+  openArcContextMenu(e.clientX, e.clientY, [
+    {
+      label: 'Copy Link',
+      action: async () => {
+        if (!tab.url) return;
+        await navigator.clipboard.writeText(tab.url).catch(() => {});
+        showToast('Link copied');
+      }
+    },
+    { sep: true },
+    {
+      label: 'Change Icon...',
+      action: async () => {
+        const next = window.prompt('Enter an emoji/symbol (leave blank to restore site icon):', override?.customIcon || '');
+        if (next === null) return;
+        setTabOverride(tab.id, { customIcon: next.trim() });
+        await saveState(state);
+        renderSpaceContent();
+      }
+    },
+    {
+      label: 'Rename...',
+      action: async () => {
+        const next = window.prompt('Tab name (leave blank to restore original):', override?.title || tab.title || '');
+        if (next === null) return;
+        setTabOverride(tab.id, { title: next.trim() });
+        await saveState(state);
+        renderSpaceContent();
+      }
+    },
+    {
+      label: isMuted ? 'Unmute' : 'Mute',
+      action: async () => {
+        await chrome.tabs.update(tab.id, { muted: !isMuted });
+        showToast(isMuted ? 'Unmuted tab' : 'Muted tab');
+      }
+    },
+    {
+      label: 'Customize Page (Boost)',
+      action: async () => {
+        await chrome.tabs.update(tab.id, { active: true });
+        setTimeout(() => {
+          chrome.runtime.sendMessage({ type: 'ARC_OPEN_BOOSTS' }).catch(() => {});
+        }, 80);
+      }
+    },
+    { sep: true },
+    {
+      label: 'Open in Little Arc',
+      action: () => {
+        if (tab.url) chrome.runtime.sendMessage({ type: 'ARC_OPEN_PEEK', url: tab.url });
+      }
+    },
+    {
+      label: 'Duplicate',
+      action: async () => {
+        if (tab.url) await chrome.tabs.create({ url: tab.url });
+      }
+    },
+    {
+      label: 'Move to',
+      submenu: moveTargets
+    },
+    { sep: true },
+    {
+      label: 'Archive Tab',
+      action: async () => {
+        if (!Array.isArray(state.archivedTabs)) state.archivedTabs = [];
+        if (tab.url) {
+          state.archivedTabs.unshift({
+            title: override?.title || tab.title || tab.url,
+            url: tab.url,
+            archivedAt: Date.now()
+          });
+          state.archivedTabs = state.archivedTabs.slice(0, 100);
+        }
+        space.tabIds = space.tabIds.filter((id) => id !== tab.id);
+        await saveState(state);
+        await chrome.tabs.remove(tab.id);
+        showToast('Archived tab');
+      }
+    },
+    {
+      label: 'Archive Tabs Below',
+      disabled: tabsBelow.length === 0,
+      action: async () => {
+        if (tabsBelow.length === 0) return;
+        if (!Array.isArray(state.archivedTabs)) state.archivedTabs = [];
+        const belowIds = tabsBelow.map((t) => t.id);
+        for (const t of tabsBelow) {
+          if (t.url) {
+            state.archivedTabs.unshift({
+              title: getTabOverride(t.id)?.title || t.title || t.url,
+              url: t.url,
+              archivedAt: Date.now()
+            });
+          }
+        }
+        state.archivedTabs = state.archivedTabs.slice(0, 100);
+        space.tabIds = space.tabIds.filter((id) => !belowIds.includes(id));
+        await saveState(state);
+        await chrome.tabs.remove(belowIds);
+        showToast(`Archived ${belowIds.length} tab${belowIds.length === 1 ? '' : 's'}`);
+      }
+    }
+  ]);
+}
+
 function renderFavorites() {
   favoritesGrid.innerHTML = '';
   const favs = getSpaceFavorites();
@@ -1145,10 +1327,16 @@ function renderSpaceContent() {
     .map((id) => liveTabs.find((t) => t.id === id))
     .filter((t) => t && !isFavoriteTab(t, spaceFavs) && !isPinnedTab(t, space));
 
-  for (const tab of spaceTabs) {
+  for (let tabIdx = 0; tabIdx < spaceTabs.length; tabIdx++) {
+    const tab = spaceTabs[tabIdx];
+    const override = getTabOverride(tab.id);
     const row = document.createElement('div');
     row.className = `tab-row${tab.id === activeTabId ? ' active' : ''}`;
     row.draggable = true;
+
+    row.addEventListener('contextmenu', (e) => {
+      openTodayTabContextMenu(e, tab, space, spaceTabs, tabIdx);
+    });
 
     row.addEventListener('dragstart', (e) => {
       dragPayload = { source: 'today', tabId: tab.id };
@@ -1190,7 +1378,9 @@ function renderSpaceContent() {
 
     const icon = document.createElement('span');
     icon.className = 'tab-favicon';
-    if (tab.url?.includes('src/easel/easel.html')) {
+    if (override?.customIcon) {
+      icon.textContent = override.customIcon;
+    } else if (tab.url?.includes('src/easel/easel.html')) {
       icon.textContent = '▣';
     } else if (tab.favIconUrl) {
       const img = document.createElement('img');
@@ -1203,7 +1393,7 @@ function renderSpaceContent() {
 
     const title = document.createElement('span');
     title.className = 'tab-title';
-    title.textContent = tab.title || tab.url || 'New Tab';
+    title.textContent = override?.title || tab.title || tab.url || 'New Tab';
     row.appendChild(title);
 
     const actions = document.createElement('div');

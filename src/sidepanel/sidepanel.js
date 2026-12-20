@@ -1278,10 +1278,17 @@ omniboxForm.addEventListener('submit', async (e) => {
     }
   }
   omniboxInput.blur();
-  if (activeTabId) {
-    await chrome.tabs.update(activeTabId, { url });
-  } else {
-    await chrome.tabs.create({ url });
+  try {
+    if (activeTabId) {
+      await chrome.tabs.update(activeTabId, { url });
+    } else {
+      await chrome.tabs.create({ url });
+    }
+  } catch {
+    const isMac = navigator.platform.toUpperCase().includes('MAC');
+    const shortcut = isMac ? 'Cmd+L, Cmd+V, Enter' : 'Ctrl+L, Ctrl+V, Enter';
+    await navigator.clipboard.writeText(url).catch(() => {});
+    showToast(`Browser blocks extensions from opening ${url}. Copied! Press ${shortcut}`);
   }
 });
 

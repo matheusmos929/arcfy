@@ -211,8 +211,36 @@ function makePinnedItemFromTodayTab(tabId) {
     type: 'tab',
     title: tab.title || tab.url,
     url: tab.url,
-    favicon: tab.favIconUrl || ''
+    favicon: tab.favIconUrl || '',
+    tabId: tab.id
   };
+}
+
+function collectPinnedItems(list, out = []) {
+  for (const item of list || []) {
+    if (item.type === 'folder') {
+      collectPinnedItems(item.items, out);
+    } else {
+      out.push(item);
+    }
+  }
+  return out;
+}
+
+function isPinnedItemMatch(tab, item) {
+  if (!tab || !item) return false;
+  if (item.type === 'easel') {
+    const easelUrl = chrome.runtime.getURL(`src/easel/easel.html?id=${encodeURIComponent(item.easelId)}`);
+    return tab.url === easelUrl;
+  }
+  if (item.tabId && item.tabId === tab.id) return true;
+  const tabNorm = normalizeUrlForMatch(tab.url);
+  return Boolean(tabNorm && item.url && normalizeUrlForMatch(item.url) === tabNorm);
+}
+
+function isPinnedTab(tab, space) {
+  if (!tab || !space?.pinned?.length) return false;
+  return collectPinnedItems(space.pinned).some((item) => isPinnedItemMatch(tab, item));
 }
 
 function folderIconSvg(collapsed) {
@@ -392,8 +420,15 @@ function renderFavorites() {
       } else {
         const created = await chrome.tabs.create({ url: fav.url });
         if (created?.id) {
-          fav.tabId = created.id;
-          await saveState(state);
+          const fresh = await loadState();
+          const freshSpace = fresh.spaces.find((s) => s.id === getActiveSpace()?.id) || fresh.spaces[0];
+          const freshFav = freshSpace?.favorites?.find((f) => f.id === fav.id);
+          if (freshFav) {
+            freshFav.tabId = created.id;
+            state = fresh;
+            await saveState(fresh);
+            renderSpaceContent();
+          }
         }
       }
     });
@@ -444,7 +479,9 @@ function openEasel(easelId) {
 function buildPinnedItemRow(space, item, parentList) {
   const row = document.createElement('div');
   const isEasel = item.type === 'easel';
-  row.className = `tab-row${isEasel ? ' is-easel' : ''}`;
+  const activeTab = liveTabs.find((t) => t.id === activeTabId);
+  const isActive = activeTab && isPinnedItemMatch(activeTab, item);
+  row.className = `tab-row${isEasel ? ' is-easel' : ''}${isActive ? ' active' : ''}`;
   row.draggable = true;
 
   row.addEventListener('dragstart', (e) => {
@@ -547,11 +584,22 @@ function buildPinnedItemRow(space, item, parentList) {
     if (isEasel) {
       openEasel(item.easelId);
     } else {
-      const existing = liveTabs.find((t) => t.url === item.url);
+      const existing = liveTabs.find((t) => isPinnedItemMatch(t, item));
       if (existing) {
         await chrome.tabs.update(existing.id, { active: true });
       } else {
-        await chrome.tabs.create({ url: item.url });
+        const created = await chrome.tabs.create({ url: item.url });
+        if (created?.id) {
+          const fresh = await loadState();
+          const freshSpace = fresh.spaces.find((s) => s.id === space?.id) || fresh.spaces[0];
+          const freshItem = freshSpace ? findInTree(freshSpace.pinned, item.id)?.item : null;
+          if (freshItem) {
+            freshItem.tabId = created.id;
+            state = fresh;
+            await saveState(fresh);
+            renderSpaceContent();
+          }
+        }
       }
     }
   });
@@ -824,12 +872,12 @@ function renderSpaceContent() {
     }
   }
 
-  // Render Today Tabs (belonging to this space, excluding tabs already in this Space's Favorites)
+  // Render Today Tabs (excluding tabs already open in this Space's Favorites or Pinned section)
   todayList.innerHTML = '';
   const spaceFavs = getSpaceFavorites(space);
   const spaceTabs = space.tabIds
     .map((id) => liveTabs.find((t) => t.id === id))
-    .filter((t) => t && !isFavoriteTab(t, spaceFavs));
+    .filter((t) => t && !isFavoriteTab(t, spaceFavs) && !isPinnedTab(t, space));
 
   for (const tab of spaceTabs) {
     const row = document.createElement('div');
@@ -918,7 +966,8 @@ function renderSpaceContent() {
         type: 'tab',
         title: tab.title || tab.url,
         url: tab.url,
-        favicon: tab.favIconUrl || ''
+        favicon: tab.favIconUrl || '',
+        tabId: tab.id
       });
       await saveState(state);
       renderSpaceContent();
@@ -1321,7 +1370,8 @@ document.getElementById('btn-pin-current').addEventListener('click', async () =>
     type: 'tab',
     title: tab.title || tab.url,
     url: tab.url,
-    favicon: tab.favIconUrl || ''
+    favicon: tab.favIconUrl || '',
+    tabId: tab.id
   });
   await saveState(state);
   renderSpaceContent();

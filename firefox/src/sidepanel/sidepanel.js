@@ -1508,7 +1508,6 @@ spaceModalColor?.addEventListener('input', () => {
   themePicker.querySelectorAll('.theme-swatch').forEach((el) => el.classList.remove('selected'));
 });
 
-document.querySelector('.space-title-group')?.addEventListener('click', () => openSpaceModal('edit'));
 document.getElementById('btn-space-theme').addEventListener('click', () => openSpaceModal('edit'));
 document.getElementById('btn-add-space').addEventListener('click', () => openSpaceModal('create'));
 document.getElementById('btn-open-setup')?.addEventListener('click', () => {

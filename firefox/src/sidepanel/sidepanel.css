@@ -376,8 +376,41 @@ html, body {
 .space-title-group {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
+}
+
+.space-collapse-btn {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 3px 6px 3px 2px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.space-collapse-btn:hover {
+  background: var(--surface);
+}
+
+.space-chevron {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 0.16s ease, color 0.14s ease;
+}
+
+.space-collapse-btn:hover .space-chevron {
+  color: var(--text);
+}
+
+.space-collapse-btn.collapsed .space-chevron {
+  transform: rotate(-90deg);
+}
+
+#pinned-list.collapsed {
+  display: none;
 }
 
 .space-icon {

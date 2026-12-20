@@ -21,6 +21,7 @@ const spaceViewport = document.getElementById('space-viewport');
 const spaceTrack = document.getElementById('space-track');
 const swipeHintLeft = document.getElementById('swipe-hint-left');
 const swipeHintRight = document.getElementById('swipe-hint-right');
+const spaceCollapseBtn = document.getElementById('space-collapse-btn');
 const spaceIconEl = document.getElementById('space-icon');
 const spaceNameEl = document.getElementById('space-name');
 const pinnedList = document.getElementById('pinned-list');
@@ -770,6 +771,10 @@ function renderSpaceContent() {
   applyTheme(space.themeId, space.customColor || '');
   renderSpaceIconInto(spaceIconEl, space);
   spaceNameEl.textContent = space.headerTitle || space.name;
+  const isPinnedCollapsed = Boolean(space.pinnedCollapsed);
+  spaceCollapseBtn?.classList.toggle('collapsed', isPinnedCollapsed);
+  spaceCollapseBtn?.setAttribute('aria-expanded', String(!isPinnedCollapsed));
+  pinnedList.classList.toggle('collapsed', isPinnedCollapsed);
   renderFavorites();
 
   // Render Pinned Tabs, Easels & Folders
@@ -1508,6 +1513,25 @@ btnDeleteSpace.addEventListener('click', async () => {
   await saveState(state);
   spaceModal.classList.add('hidden');
   renderSpaceContent();
+});
+
+spaceCollapseBtn?.addEventListener('click', async () => {
+  const space = getActiveSpace();
+  if (!space) return;
+  space.pinnedCollapsed = !space.pinnedCollapsed;
+  await saveState(state);
+  renderSpaceContent();
+});
+
+spaceCollapseBtn?.addEventListener('dragover', (e) => {
+  if (dragPayload?.source === 'today') {
+    e.preventDefault();
+    const space = getActiveSpace();
+    if (space?.pinnedCollapsed) {
+      space.pinnedCollapsed = false;
+      renderSpaceContent();
+    }
+  }
 });
 
 // Live updates from Chrome tab events & storage changes

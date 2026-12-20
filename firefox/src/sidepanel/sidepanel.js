@@ -351,8 +351,8 @@ function renderFavorites() {
         showToast('Already in Space Favorites');
         return;
       }
-      if (spaceFavs.length >= 6) {
-        showToast('Favorites is full (max 6)');
+      if (spaceFavs.length >= 12) {
+        showToast('Favorites is full (max 12)');
         return;
       }
       spaceFavs.push({
@@ -376,8 +376,8 @@ function renderFavorites() {
         showToast('Already in Space Favorites');
         return;
       }
-      if (spaceFavs.length >= 6) {
-        showToast('Favorites is full (max 6)');
+      if (spaceFavs.length >= 12) {
+        showToast('Favorites is full (max 12)');
         return;
       }
       removeFromTree(space.pinned, dragPayload.itemId);
@@ -527,7 +527,8 @@ function renderFavorites() {
     }
   } else {
     favoritesGrid.classList.remove('is-dismissed');
-    favoritesGrid.style.gridTemplateColumns = `repeat(${Math.min(favs.length, 3)}, 1fr)`;
+    const cols = favs.length <= 3 ? favs.length : favs.length <= 6 ? 3 : 4;
+    favoritesGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
   }
 }
 

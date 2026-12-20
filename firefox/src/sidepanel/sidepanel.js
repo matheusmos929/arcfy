@@ -241,10 +241,29 @@ function makePinnedItemFromTodayTab(tabId) {
   };
 }
 
-function folderIconSvg(collapsed) {
-  return collapsed
-    ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" opacity="0.9"><path d="M3 6a2 2 0 0 1 2-2h4.6a2 2 0 0 1 1.4.58L12.4 6H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/></svg>`
-    : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8z" fill="currentColor" fill-opacity="0.24"/></svg>`;
+function createFolderIconSvg(collapsed) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', '15');
+  svg.setAttribute('height', '15');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const path = document.createElementNS(ns, 'path');
+  if (collapsed) {
+    svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('opacity', '0.9');
+    path.setAttribute('d', 'M3 6a2 2 0 0 1 2-2h4.6a2 2 0 0 1 1.4.58L12.4 6H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z');
+  } else {
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    path.setAttribute('d', 'M2 8a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8z');
+    path.setAttribute('fill', 'currentColor');
+    path.setAttribute('fill-opacity', '0.24');
+  }
+  svg.appendChild(path);
+  return svg;
 }
 
 function renderFavorites() {
@@ -613,7 +632,7 @@ function buildFolderGroup(space, folder, parentList) {
 
   const glyph = document.createElement('span');
   glyph.className = 'folder-glyph';
-  glyph.innerHTML = folderIconSvg(Boolean(folder.collapsed));
+  glyph.appendChild(createFolderIconSvg(Boolean(folder.collapsed)));
   row.appendChild(glyph);
 
   const title = document.createElement('span');

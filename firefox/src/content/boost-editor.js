@@ -559,7 +559,7 @@
           <span>{}</span>
         </button>
         <div id="code-drawer" class="sub-drawer">
-          <textarea id="txt-css" class="css-box" spellcheck="false" placeholder="/* Custom CSS for ${hostKey} */"></textarea>
+          <textarea id="txt-css" class="css-box" spellcheck="false"></textarea>
           <div class="code-footer">
             <button id="btn-export-boost" class="mini-btn" type="button">Export JSON</button>
             <button id="btn-import-boost" class="mini-btn" type="button">Import JSON</button>
@@ -594,6 +594,7 @@
     const btnCode = $('#btn-code');
     const codeDrawer = $('#code-drawer');
     const txtCss = $('#txt-css');
+    txtCss.placeholder = `/* Custom CSS for ${hostKey} */`;
 
     // Build 4×5 Arc font grid
     const fontBtns = [];

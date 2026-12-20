@@ -1,6 +1,12 @@
-# Arcfy
+<p align="center">
+  <img src="assets/logo-512.png" alt="Arcfy Logo" width="110" />
+</p>
 
-**Arcfy** brings the iconic **Arc Browser** workflow—isolated Spaces, nested Folders, Live Easels, Smart Capture with annotations, and Arc Boosts—to permanent, major browsers with **zero build step**.
+<h1 align="center">Arcfy</h1>
+
+<p align="center">
+  <strong>Arcfy</strong> brings the iconic <strong>Arc Browser</strong> workflow—isolated Spaces, nested Folders, Live Easels, Smart Capture with annotations, and Arc Boosts—to permanent, major browsers with <strong>zero build step</strong>.
+</p>
 
 > **Recommended Browser: Mozilla Firefox**
 > Arcfy is built **Firefox-first** and delivers the optimal Arc experience on **Mozilla Firefox**. Firefox is the only major, decades-old browser that natively gives extensions:
@@ -9,6 +15,36 @@
 > - A **frameless Arc window** via `userChrome.css` (hides the top tab bar and auto-hides the address bar)
 >
 > A **Chromium build** (Microsoft Edge / Google Chrome) is also included in the root folder with Live Easels, Capture, Boosts, Nested Folders, and an injected Left-Edge Sidebar Drawer—with the caveat that Chromium does not allow extensions to isolate cookies per Space in a single window or hide the native browser chrome.
+
+---
+
+## Screenshots *(Mozilla Firefox)*
+
+<table>
+  <tr>
+    <td width="30%" valign="top" align="center">
+      <img src="assets/screenshots/sidebar.png" alt="Arcfy Left Sidebar with Nested Folders and Isolated Spaces" width="240" /><br />
+      <sub><strong>Native Left Sidebar</strong> — URL pill, Favorites, Nested Folders &amp; Space Switcher</sub>
+    </td>
+    <td width="70%" valign="top" align="center">
+      <img src="assets/screenshots/live-easel.png" alt="Arcfy Live Easel with Real-Time Web Capture" width="100%" /><br />
+      <sub><strong>Live Arc Easel</strong> — Real-time web captures, sticky notes, drawing tools &amp; 1-click <code>arc.net/e/...</code> import</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="assets/screenshots/boosts-studio.png" alt="Arcfy Boosts Studio on Firefox" width="49%" />
+      <img src="assets/screenshots/capture-editor.png" alt="Arcfy Smart Capture and Annotation Editor" width="49%" /><br />
+      <sub><strong>Boosts Studio</strong> (left) — 2D color pad, 20-font grid, Zap &amp; CSS &nbsp;|&nbsp; <strong>Smart Capture Editor</strong> (right) — auto-snap, shapes, opacity &amp; Add to Easel</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="assets/screenshots/setup-tab.png" alt="Arcfy Firefox First-Run Setup and Backup Tab" width="82%" /><br />
+      <sub><strong>First-Run Setup &amp; Full Backup</strong> — 1-command frameless window setup &amp; portable JSON backup/restore</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 

@@ -435,13 +435,49 @@ function renderFavorites() {
     favoritesGrid.appendChild(tile);
   }
 
+  const activeSpace = getActiveSpace();
   if (favs.length === 0) {
     favoritesGrid.style.gridTemplateColumns = '1fr';
-    const empty = document.createElement('div');
-    empty.className = 'fav-empty-drop';
-    empty.textContent = 'Drag tabs here for Favorites';
-    favoritesGrid.appendChild(empty);
+    if (activeSpace?.hideFavoritesHint) {
+      favoritesGrid.classList.add('is-dismissed');
+    } else {
+      favoritesGrid.classList.remove('is-dismissed');
+      const card = document.createElement('div');
+      card.className = 'fav-empty-card';
+
+      const dismiss = document.createElement('button');
+      dismiss.className = 'fav-empty-dismiss';
+      dismiss.type = 'button';
+      dismiss.textContent = '×';
+      dismiss.title = 'Dismiss';
+      dismiss.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!activeSpace) return;
+        activeSpace.hideFavoritesHint = true;
+        await saveState(state);
+        renderFavorites();
+      });
+      card.appendChild(dismiss);
+
+      const badge = document.createElement('div');
+      badge.className = 'fav-empty-star';
+      badge.textContent = '★';
+      card.appendChild(badge);
+
+      const title = document.createElement('div');
+      title.className = 'fav-empty-title';
+      title.textContent = 'Drag to add Favorites';
+      card.appendChild(title);
+
+      const sub = document.createElement('div');
+      sub.className = 'fav-empty-sub';
+      sub.textContent = 'Favorites keep your most used sites and apps close';
+      card.appendChild(sub);
+
+      favoritesGrid.appendChild(card);
+    }
   } else {
+    favoritesGrid.classList.remove('is-dismissed');
     favoritesGrid.style.gridTemplateColumns = `repeat(${Math.min(favs.length, 3)}, 1fr)`;
   }
 }

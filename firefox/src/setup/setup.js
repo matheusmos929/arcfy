@@ -102,6 +102,57 @@ document.getElementById('btn-open-easel').addEventListener('click', () => {
   api.tabs.create({ url });
 });
 
+document.getElementById('btn-backup-export')?.addEventListener('click', async () => {
+  const data = await api.storage.local.get(['arcState', 'arcBoosts']);
+  const payload = {
+    app: 'Arcfy',
+    version: '1.0.0',
+    exportedAt: new Date().toISOString(),
+    arcState: data.arcState || null,
+    arcBoosts: data.arcBoosts || {}
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `arcfy-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Exported full Arcfy backup');
+});
+
+document.getElementById('btn-backup-import')?.addEventListener('click', () => {
+  document.getElementById('backup-file-input')?.click();
+});
+
+document.getElementById('backup-file-input')?.addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const toSave = {};
+      if (parsed.arcState && Array.isArray(parsed.arcState.spaces)) {
+        toSave.arcState = parsed.arcState;
+      }
+      if (parsed.arcBoosts && typeof parsed.arcBoosts === 'object') {
+        toSave.arcBoosts = parsed.arcBoosts;
+      }
+      if (Object.keys(toSave).length === 0) {
+        showToast('Invalid Arcfy backup file');
+        return;
+      }
+      await api.storage.local.set(toSave);
+      await api.runtime.sendMessage({ type: 'ARC_ENSURE_CONTAINERS' }).catch(() => {});
+      showToast('Backup restored! Your Spaces, Easels & Boosts are ready.');
+    } catch {
+      showToast('Could not parse backup JSON');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
 document.getElementById('btn-finish').addEventListener('click', async () => {
   await api.storage.local.set({ arcFirefoxSetupSeen: true });
   window.close();

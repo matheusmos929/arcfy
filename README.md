@@ -50,11 +50,33 @@
 2. Open **`about:debugging#/runtime/this-firefox`** in Firefox.
 3. Click **Load Temporary Add-on…** and select **`firefox/manifest.json`**.
 4. **Arcfy** opens on the left sidebar along with the **First-Run Setup** tab.
-5. *(Optional, for the full frameless Arc look)* Install `firefox/userChrome.css`:
+5. *(Optional, for the full frameless Arc look)* Install `firefox/userChrome.css` (automatically backs up any existing `userChrome.css`):
    - **macOS:** Double-click `firefox/install-theme.command` (or run `"./firefox/install-theme.command"` in Terminal), then fully quit (`Cmd+Q`) and reopen Firefox.
-   - **Windows / Linux / Manual:** Use the **Setup** tab (`★` icon in the bottom-right of the sidebar) to copy the 1-line install command or download `userChrome.css` into `<your-firefox-profile>/chrome/` and enable `toolkit.legacyUserProfileCustomizations.stylesheets = true` in `about:config`.
+   - **Windows:** Double-click `firefox/install-theme.bat`, then restart Firefox.
+   - **Linux:** Run `./firefox/install-theme.sh`, then restart Firefox.
+   - **Manual:** Open the **Setup** tab (`★` icon in the bottom-right of the sidebar) to copy a 1-line command or download `userChrome.css`.
 
-> **Permanent Install in Firefox:** Firefox clears temporary add-ons on restart. To keep Arcfy installed permanently across restarts, zip the `firefox/` folder and sign it for free via [Mozilla Add-ons Self-Distribution (Unlisted)](https://addons.mozilla.org/developers/), then drag the resulting `.xpi` into Firefox.
+> **Permanent Install in Firefox:** Upload `arcfy-firefox-1.0.0.zip` to [Mozilla Add-ons](https://addons.mozilla.org/developers/) (free — Public or Unlisted Self-Distribution) to get a permanently signed `.xpi` file you can drag-and-drop into Firefox on any computer.
+
+### Moving to Another Computer (Full Backup & Restore)
+Click the **`★` Setup** icon in the bottom-right of the sidebar → **Export Backup** to save all your Spaces, custom icons, nested Folders, Favorites, Easels, and Boosts into a single `.json` file, then **Restore Backup** on your new computer.
+
+### Uninstalling the Firefox Theme
+Because Firefox extensions are sandboxed from disk, uninstalling Arcfy automatically opens this guide so you can restore Firefox's default top tabs and address bar in one step:
+
+- **macOS:** Double-click `firefox/uninstall-theme.command` — or paste in Terminal:
+  ```bash
+  for P in "$HOME/Library/Application Support/Firefox/Profiles/"*; do [ -f "$P/chrome/userChrome.css.pre-arcfy.bak" ] && mv "$P/chrome/userChrome.css.pre-arcfy.bak" "$P/chrome/userChrome.css" || rm -f "$P/chrome/userChrome.css"; done
+  ```
+- **Windows:** Double-click `firefox/uninstall-theme.bat` — or paste in PowerShell:
+  ```powershell
+  Get-ChildItem "$env:APPDATA\Mozilla\Firefox\Profiles" -Directory | ForEach-Object { $c="$($_.FullName)\chrome\userChrome.css"; if (Test-Path "$c.pre-arcfy.bak") { Move-Item "$c.pre-arcfy.bak" $c -Force } elseif (Test-Path $c) { Remove-Item $c -Force } }
+  ```
+- **Linux:** Run `./firefox/uninstall-theme.sh` — or paste in terminal:
+  ```bash
+  for P in "$HOME/.mozilla/firefox/"*; do [ -f "$P/chrome/userChrome.css.pre-arcfy.bak" ] && mv "$P/chrome/userChrome.css.pre-arcfy.bak" "$P/chrome/userChrome.css" || rm -f "$P/chrome/userChrome.css"; done
+  ```
+Then fully quit and reopen Firefox!
 
 ---
 

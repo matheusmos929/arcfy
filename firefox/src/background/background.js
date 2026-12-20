@@ -217,6 +217,9 @@ async function ensureFrameCompatScript() {
 }
 
 async function initBackground() {
+  api.runtime
+    .setUninstallURL?.('https://github.com/matheusmos929/arcfy#uninstalling-the-firefox-theme')
+    ?.catch?.(() => {});
   const state = await loadState();
   await ensureSpaceContainers(state);
   await syncLiveCaptureRules();

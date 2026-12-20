@@ -11,8 +11,7 @@ if [ ! -f "$CSS_SRC" ]; then
 fi
 
 if [ ! -d "$PROFILES_DIR" ]; then
-  echo "Error: Firefox Profiles folder not found at:"
-  echo "  $PROFILES_DIR"
+  echo "Error: Firefox Profiles folder not found at $PROFILES_DIR"
   echo "Make sure you have opened Firefox at least once."
   exit 1
 fi
@@ -20,6 +19,9 @@ fi
 COUNT=0
 for PROFILE in "$PROFILES_DIR"/*(/N); do
   mkdir -p "$PROFILE/chrome"
+  if [ -f "$PROFILE/chrome/userChrome.css" ] && ! grep -q "Arcfy — Firefox userChrome.css" "$PROFILE/chrome/userChrome.css" 2>/dev/null; then
+    cp "$PROFILE/chrome/userChrome.css" "$PROFILE/chrome/userChrome.css.pre-arcfy.bak"
+  fi
   cp "$CSS_SRC" "$PROFILE/chrome/userChrome.css"
   if ! grep -q 'toolkit.legacyUserProfileCustomizations.stylesheets' "$PROFILE/user.js" 2>/dev/null; then
     printf '\nuser_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n' >> "$PROFILE/user.js"

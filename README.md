@@ -82,9 +82,9 @@
 
 ### 1. Mozilla Firefox *(Recommended, Optimal Experience)*
 
-#### Permanent 1-Click Install *(Signed by Mozilla)*
-1. Download **[arcfy-1.0.0.xpi](https://github.com/matheusmos929/arcfy/raw/main/arcfy-1.0.0.xpi)** (or drag-and-drop `arcfy-1.0.0.xpi` from this repo straight into Firefox).
-2. Click **Add** when Firefox prompts to install **Arcfy**. It stays installed permanently across restarts!
+#### Permanent 1-Click Install *(Signed by Mozilla, with Automatic Updates)*
+1. Download **[arcfy-1.0.3.xpi](https://github.com/matheusmos929/arcfy/raw/main/arcfy-1.0.3.xpi)** (or drag-and-drop `arcfy-1.0.3.xpi` from this repo straight into Firefox).
+2. Click **Add** when Firefox prompts to install **Arcfy**. It stays installed permanently across restarts and updates automatically via Firefox!
 3. *(Optional, for the full frameless Arc look)* Install **[firefox/userChrome.css](https://github.com/matheusmos929/arcfy/raw/main/firefox/userChrome.css)**:
    - **macOS (Recommended, No Terminal Needed):**
      > **Why manual on macOS?** Newer macOS versions block Terminal from accessing `~/Library/Application Support/Firefox/Profiles` (`Operation not permitted`) unless Terminal has Full Disk Access, and macOS strips execute permissions from downloaded `.command` files.

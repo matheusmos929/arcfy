@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Arcfy (Firefox)",
+  "name": "Arcfy",
   "version": "1.0.0",
-  "description": "Arcfy Firefox — Native Left Sidebar, Container-isolated Spaces with independent logins, nested Folders, Live Arc Easels, Capture editor, and Arc Boosts.",
+  "description": "Native Left Sidebar, Container-isolated Spaces with independent logins, nested Folders, Live Arc Easels, Capture editor, and Boosts.",
   "browser_specific_settings": {
     "gecko": {
       "id": "arcfy@matheusmos929.github.io",

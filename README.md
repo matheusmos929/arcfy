@@ -46,17 +46,19 @@
 
 ### 1. Mozilla Firefox *(Recommended — Optimal Experience)*
 
-1. Clone or download this repository.
-2. Open **`about:debugging#/runtime/this-firefox`** in Firefox.
-3. Click **Load Temporary Add-on…** and select **`firefox/manifest.json`**.
-4. **Arcfy** opens on the left sidebar along with the **First-Run Setup** tab.
-5. *(Optional, for the full frameless Arc look)* Install `firefox/userChrome.css` (automatically backs up any existing `userChrome.css`):
+#### Permanent 1-Click Install *(Signed by Mozilla)*
+1. Download **[arcfy-1.0.0.xpi](https://github.com/matheusmos929/arcfy/raw/main/arcfy-1.0.0.xpi)** (or drag-and-drop `arcfy-1.0.0.xpi` from this repo straight into Firefox).
+2. Click **Add** when Firefox prompts to install **Arcfy** — it stays installed permanently across restarts!
+3. *(Optional, for the full frameless Arc look)* Install `firefox/userChrome.css` (automatically backs up any existing `userChrome.css`):
    - **macOS:** Double-click `firefox/install-theme.command` (or run `"./firefox/install-theme.command"` in Terminal), then fully quit (`Cmd+Q`) and reopen Firefox.
    - **Windows:** Double-click `firefox/install-theme.bat`, then restart Firefox.
    - **Linux:** Run `./firefox/install-theme.sh`, then restart Firefox.
    - **Manual:** Open the **Setup** tab (`★` icon in the bottom-right of the sidebar) to copy a 1-line command or download `userChrome.css`.
 
-> **Permanent Install in Firefox:** Upload `arcfy-firefox-1.0.0.zip` to [Mozilla Add-ons](https://addons.mozilla.org/developers/) (free — Public or Unlisted Self-Distribution) to get a permanently signed `.xpi` file you can drag-and-drop into Firefox on any computer.
+#### Developer / Unpacked Install
+1. Clone this repository.
+2. Open **`about:debugging#/runtime/this-firefox`** in Firefox.
+3. Click **Load Temporary Add-on…** and select **`firefox/manifest.json`**.
 
 ### Moving to Another Computer (Full Backup & Restore)
 Click the **`★` Setup** icon in the bottom-right of the sidebar → **Export Backup** to save all your Spaces, custom icons, nested Folders, Favorites, Easels, and Boosts into a single `.json` file, then **Restore Backup** on your new computer.

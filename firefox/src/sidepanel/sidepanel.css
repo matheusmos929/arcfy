@@ -377,6 +377,88 @@ html, body {
   object-fit: contain;
 }
 
+.fav-custom-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Arc-style Frosted Context Menu */
+.arc-ctx-menu {
+  position: fixed;
+  z-index: 9999;
+  min-width: 196px;
+  max-width: 240px;
+  padding: 5px;
+  border-radius: 12px;
+  background: rgba(34, 35, 46, 0.94);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 0 0 0.5px rgba(255, 255, 255, 0.06) inset;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12.5px;
+  color: #f4f4f8;
+}
+
+.arc-ctx-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.arc-ctx-item:hover:not(:disabled) {
+  background: rgba(129, 140, 248, 0.28);
+}
+
+.arc-ctx-item:disabled {
+  color: rgba(244, 244, 248, 0.34);
+  cursor: default;
+}
+
+.arc-ctx-item.danger:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.26);
+  color: #fda4af;
+}
+
+.arc-ctx-hint {
+  font-size: 11px;
+  color: rgba(244, 244, 248, 0.42);
+  flex-shrink: 0;
+}
+
+.arc-ctx-sep {
+  height: 1px;
+  margin: 4px 8px;
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.arc-ctx-sublist {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 0 2px 10px;
+  margin-left: 6px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.arc-ctx-sublist.hidden {
+  display: none;
+}
+
 .fav-tile .fav-remove {
   position: absolute;
   top: 3px;

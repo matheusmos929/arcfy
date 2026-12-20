@@ -321,6 +321,246 @@ function isFavoriteTab(tab, favs) {
   );
 }
 
+let activeCtxMenu = null;
+
+function closeContextMenu() {
+  if (activeCtxMenu) {
+    activeCtxMenu.remove();
+    activeCtxMenu = null;
+  }
+}
+
+document.addEventListener('click', closeContextMenu);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeContextMenu();
+});
+window.addEventListener('blur', closeContextMenu);
+
+function openArcContextMenu(x, y, entries) {
+  closeContextMenu();
+  const menu = document.createElement('div');
+  menu.className = 'arc-ctx-menu';
+  menu.addEventListener('click', (e) => e.stopPropagation());
+  menu.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  for (const entry of entries) {
+    if (entry.sep) {
+      const sep = document.createElement('div');
+      sep.className = 'arc-ctx-sep';
+      menu.appendChild(sep);
+      continue;
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `arc-ctx-item${entry.danger ? ' danger' : ''}`;
+    btn.disabled = Boolean(entry.disabled);
+
+    const lbl = document.createElement('span');
+    lbl.textContent = entry.label;
+    btn.appendChild(lbl);
+
+    if (entry.hint || entry.submenu) {
+      const hint = document.createElement('span');
+      hint.className = 'arc-ctx-hint';
+      hint.textContent = entry.submenu ? '›' : entry.hint;
+      btn.appendChild(hint);
+    }
+
+    if (entry.submenu) {
+      const sub = document.createElement('div');
+      sub.className = 'arc-ctx-sublist hidden';
+      for (const subItem of entry.submenu) {
+        const sbtn = document.createElement('button');
+        sbtn.type = 'button';
+        sbtn.className = 'arc-ctx-item';
+        sbtn.disabled = Boolean(subItem.disabled);
+        sbtn.textContent = subItem.label;
+        sbtn.addEventListener('click', async () => {
+          closeContextMenu();
+          await subItem.action?.();
+        });
+        sub.appendChild(sbtn);
+      }
+      btn.addEventListener('click', () => {
+        sub.classList.toggle('hidden');
+      });
+      menu.appendChild(btn);
+      menu.appendChild(sub);
+    } else {
+      btn.addEventListener('click', async () => {
+        closeContextMenu();
+        await entry.action?.();
+      });
+      menu.appendChild(btn);
+    }
+  }
+
+  document.body.appendChild(menu);
+  const rect = menu.getBoundingClientRect();
+  const left = Math.min(x, Math.max(6, window.innerWidth - rect.width - 8));
+  const top = Math.min(y, Math.max(6, window.innerHeight - rect.height - 8));
+  menu.style.left = `${left}px`;
+  menu.style.top = `${top}px`;
+  activeCtxMenu = menu;
+}
+
+function findFavoriteLiveTab(fav, space) {
+  const favNorm = normalizeUrlForMatch(fav.url);
+  return liveTabs.find(
+    (t) =>
+      (!space?.cookieStoreId || t.cookieStoreId === space.cookieStoreId) &&
+      ((fav.tabId && t.id === fav.tabId) || normalizeUrlForMatch(t.url) === favNorm)
+  );
+}
+
+function openFavoriteContextMenu(e, fav, space) {
+  e.preventDefault();
+  e.stopPropagation();
+  const liveTab = findFavoriteLiveTab(fav, space);
+  const isMuted = Boolean(liveTab?.mutedInfo?.muted);
+  const otherSpaces = state.spaces.filter((s) => s.id !== space.id);
+
+  const moveTargets = [
+    {
+      label: 'Pinned in this Space',
+      action: async () => {
+        space.favorites = getSpaceFavorites(space).filter((f) => f.id !== fav.id);
+        space.pinned.unshift({
+          id: uid('pin'),
+          type: 'tab',
+          title: fav.title || fav.url,
+          url: fav.url,
+          favicon: fav.favicon || '',
+          tabId: liveTab?.id || fav.tabId
+        });
+        await saveState(state);
+        renderSpaceContent();
+        showToast('Moved to Pinned');
+      }
+    },
+    ...otherSpaces.map((target) => ({
+      label: `${target.icon || '✦'} ${target.name}`,
+      action: async () => {
+        const targetFavs = getSpaceFavorites(target);
+        if (targetFavs.length >= 20) {
+          showToast(`${target.name} Favorites is full (max 20)`);
+          return;
+        }
+        space.favorites = getSpaceFavorites(space).filter((f) => f.id !== fav.id);
+        targetFavs.push({ ...fav, tabId: undefined });
+        await saveState(state);
+        renderSpaceContent();
+        showToast(`Moved to ${target.name}`);
+      }
+    }))
+  ];
+
+  openArcContextMenu(e.clientX, e.clientY, [
+    {
+      label: 'Copy Link',
+      hint: '⇧⌘C',
+      action: async () => {
+        await navigator.clipboard.writeText(fav.url).catch(() => {});
+        showToast('Link copied');
+      }
+    },
+    { sep: true },
+    {
+      label: 'Change Icon...',
+      action: async () => {
+        const next = window.prompt('Enter an emoji/symbol (leave blank to restore site icon):', fav.customIcon || '');
+        if (next === null) return;
+        fav.customIcon = next.trim();
+        await saveState(state);
+        renderFavorites();
+      }
+    },
+    {
+      label: 'Rename...',
+      action: async () => {
+        const next = window.prompt('Favorite name:', fav.title || fav.url);
+        if (next === null || !next.trim()) return;
+        fav.title = next.trim();
+        await saveState(state);
+        renderFavorites();
+      }
+    },
+    {
+      label: isMuted ? 'Unmute' : 'Mute',
+      disabled: !liveTab,
+      action: async () => {
+        if (!liveTab) return;
+        await chrome.tabs.update(liveTab.id, { muted: !isMuted });
+        showToast(isMuted ? 'Unmuted tab' : 'Muted tab');
+      }
+    },
+    {
+      label: 'Customize Page (Boost)',
+      action: async () => {
+        let targetTab = liveTab;
+        if (targetTab) {
+          await chrome.tabs.update(targetTab.id, { active: true });
+        } else {
+          targetTab = await createSpaceTab(fav.url);
+        }
+        setTimeout(() => {
+          chrome.runtime.sendMessage({ type: 'ARC_OPEN_BOOSTS' }).catch(() => {});
+        }, targetTab === liveTab ? 80 : 600);
+      }
+    },
+    {
+      label: 'Edit Favorite URL...',
+      action: async () => {
+        const next = window.prompt('Favorite URL:', fav.url);
+        if (next === null || !next.trim()) return;
+        fav.url = /^https?:\/\//i.test(next.trim()) ? next.trim() : `https://${next.trim()}`;
+        await saveState(state);
+        renderFavorites();
+        showToast('Updated Favorite URL');
+      }
+    },
+    { sep: true },
+    {
+      label: 'Open in Little Arc',
+      action: () => {
+        chrome.runtime.sendMessage({ type: 'ARC_OPEN_PEEK', url: fav.url });
+      }
+    },
+    {
+      label: 'Duplicate',
+      action: async () => {
+        await createSpaceTab(fav.url);
+      }
+    },
+    {
+      label: 'Move to',
+      submenu: moveTargets
+    },
+    { sep: true },
+    {
+      label: 'Close Tab',
+      hint: '⌘W',
+      disabled: !liveTab,
+      action: async () => {
+        if (!liveTab) return;
+        await chrome.tabs.remove(liveTab.id);
+        fav.tabId = undefined;
+        await saveState(state);
+        renderSpaceContent();
+      }
+    },
+    {
+      label: 'Remove Favorite',
+      danger: true,
+      action: async () => {
+        space.favorites = getSpaceFavorites(space).filter((f) => f.id !== fav.id);
+        await saveState(state);
+        renderSpaceContent();
+      }
+    }
+  ]);
+}
+
 function renderFavorites() {
   favoritesGrid.innerHTML = '';
   const activeSpace = getActiveSpace();
@@ -437,10 +677,21 @@ function renderFavorites() {
       }
     });
 
-    const img = document.createElement('img');
-    img.src = faviconForUrl(fav.url, fav.favicon);
-    img.alt = fav.title || '';
-    tile.appendChild(img);
+    if (fav.customIcon) {
+      const span = document.createElement('span');
+      span.className = 'fav-custom-icon';
+      span.textContent = fav.customIcon;
+      tile.appendChild(span);
+    } else {
+      const img = document.createElement('img');
+      img.src = faviconForUrl(fav.url, fav.favicon);
+      img.alt = fav.title || '';
+      tile.appendChild(img);
+    }
+
+    tile.addEventListener('contextmenu', (e) => {
+      openFavoriteContextMenu(e, fav, activeSpace);
+    });
 
     const rem = document.createElement('button');
     rem.className = 'fav-remove';

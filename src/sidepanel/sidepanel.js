@@ -220,8 +220,15 @@ function folderIconSvg(collapsed) {
     : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8z" fill="currentColor" fill-opacity="0.24"/></svg>`;
 }
 
+function getSpaceFavorites(space = getActiveSpace()) {
+  if (!space) return [];
+  if (!Array.isArray(space.favorites)) space.favorites = [];
+  return space.favorites;
+}
+
 function renderFavorites() {
   favoritesGrid.innerHTML = '';
+  const favs = getSpaceFavorites();
 
   favoritesGrid.ondragover = (e) => {
     if (!dragPayload) return;
@@ -239,14 +246,15 @@ function renderFavorites() {
     e.preventDefault();
     clearDropIndicators();
     if (!dragPayload) return;
+    const spaceFavs = getSpaceFavorites();
     if (dragPayload.source === 'today') {
-      if (state.favorites.length >= 6) {
+      if (spaceFavs.length >= 6) {
         showToast('Favorites is full (max 6)');
         return;
       }
       const tab = liveTabs.find((t) => t.id === dragPayload.tabId);
       if (!tab?.url || /^(chrome|edge|about):/i.test(tab.url)) return;
-      state.favorites.push({
+      spaceFavs.push({
         id: uid('fav'),
         title: tab.title || tab.url,
         url: tab.url,
@@ -254,16 +262,16 @@ function renderFavorites() {
       });
       await saveState(state);
       renderFavorites();
-      showToast('Added to Favorites');
+      showToast('Added to Space Favorites');
     } else if (dragPayload.source === 'pinned') {
       const space = getActiveSpace();
       const item = findInTree(space.pinned, dragPayload.itemId)?.item;
       if (!item || item.type !== 'tab' || !item.url) return;
-      if (state.favorites.length >= 6) {
+      if (spaceFavs.length >= 6) {
         showToast('Favorites is full (max 6)');
         return;
       }
-      state.favorites.push({
+      spaceFavs.push({
         id: uid('fav'),
         title: item.title || item.url,
         url: item.url,
@@ -271,11 +279,11 @@ function renderFavorites() {
       });
       await saveState(state);
       renderFavorites();
-      showToast('Added to Favorites');
+      showToast('Added to Space Favorites');
     }
   };
 
-  for (const fav of state.favorites) {
+  for (const fav of favs) {
     const tile = document.createElement('div');
     tile.className = 'fav-tile';
     tile.title = fav.title || fav.url;
@@ -305,11 +313,12 @@ function renderFavorites() {
         e.preventDefault();
         e.stopPropagation();
         clearDropIndicators();
-        const fromIdx = state.favorites.findIndex((f) => f.id === dragPayload.favId);
-        const toIdx = state.favorites.findIndex((f) => f.id === fav.id);
+        const spaceFavs = getSpaceFavorites();
+        const fromIdx = spaceFavs.findIndex((f) => f.id === dragPayload.favId);
+        const toIdx = spaceFavs.findIndex((f) => f.id === fav.id);
         if (fromIdx !== -1 && toIdx !== -1) {
-          const [moved] = state.favorites.splice(fromIdx, 1);
-          state.favorites.splice(toIdx, 0, moved);
+          const [moved] = spaceFavs.splice(fromIdx, 1);
+          spaceFavs.splice(toIdx, 0, moved);
           await saveState(state);
           renderFavorites();
         }
@@ -327,7 +336,9 @@ function renderFavorites() {
     rem.title = 'Remove Favorite';
     rem.addEventListener('click', async (e) => {
       e.stopPropagation();
-      state.favorites = state.favorites.filter((f) => f.id !== fav.id);
+      const space = getActiveSpace();
+      if (!space) return;
+      space.favorites = getSpaceFavorites(space).filter((f) => f.id !== fav.id);
       await saveState(state);
       renderFavorites();
     });
@@ -344,18 +355,19 @@ function renderFavorites() {
     favoritesGrid.appendChild(tile);
   }
 
-  if (state.favorites.length < 6) {
+  if (favs.length < 6) {
     const add = document.createElement('button');
     add.className = 'fav-tile fav-add-tile';
     add.textContent = '+';
-    add.title = 'Add current tab to Favorites';
+    add.title = 'Add current tab to this Space\'s Favorites';
     add.addEventListener('click', async () => {
       const tab = liveTabs.find((t) => t.id === activeTabId);
       if (!tab?.url || tab.url.startsWith('chrome://') || tab.url.startsWith('edge://')) {
         showToast('Open a webpage to favorite it');
         return;
       }
-      state.favorites.push({
+      const spaceFavs = getSpaceFavorites();
+      spaceFavs.push({
         id: uid('fav'),
         title: tab.title || tab.url,
         url: tab.url,
@@ -363,7 +375,7 @@ function renderFavorites() {
       });
       await saveState(state);
       renderFavorites();
-      showToast('Added to Favorites');
+      showToast('Added to Space Favorites');
     });
     favoritesGrid.appendChild(add);
   }
@@ -709,6 +721,7 @@ function renderSpaceContent() {
   applyTheme(space.themeId, space.customColor || '');
   renderSpaceIconInto(spaceIconEl, space);
   spaceNameEl.textContent = space.headerTitle || space.name;
+  renderFavorites();
 
   // Render Pinned Tabs, Easels & Folders
   pinnedList.innerHTML = '';
@@ -1406,6 +1419,7 @@ async function saveSpaceModal() {
       customIcon: modalCustomIcon || '',
       themeId: modalSelectedTheme,
       customColor: modalCustomColor || '',
+      favorites: [],
       pinned: [],
       tabIds: []
     };

@@ -83,17 +83,17 @@ export function getDefaultState() {
   const defaultEaselId = 'easel_welcome';
   return {
     activeSpaceId: 'space_personal',
-    favorites: [
-      { id: 'fav_1', title: 'Google', url: 'https://www.google.com', favicon: 'https://www.google.com/s2/favicons?domain=google.com&sz=64' },
-      { id: 'fav_2', title: 'GitHub', url: 'https://github.com', favicon: 'https://www.google.com/s2/favicons?domain=github.com&sz=64' },
-      { id: 'fav_3', title: 'YouTube', url: 'https://www.youtube.com', favicon: 'https://www.google.com/s2/favicons?domain=youtube.com&sz=64' }
-    ],
     spaces: [
       {
         id: 'space_personal',
         name: 'Personal',
         icon: '✦',
         themeId: 'midnight-indigo',
+        favorites: [
+          { id: 'fav_1', title: 'Google', url: 'https://www.google.com', favicon: 'https://www.google.com/s2/favicons?domain=google.com&sz=64' },
+          { id: 'fav_2', title: 'GitHub', url: 'https://github.com', favicon: 'https://www.google.com/s2/favicons?domain=github.com&sz=64' },
+          { id: 'fav_3', title: 'YouTube', url: 'https://www.youtube.com', favicon: 'https://www.google.com/s2/favicons?domain=youtube.com&sz=64' }
+        ],
         pinned: [
           {
             id: 'pin_welcome_easel',
@@ -109,6 +109,7 @@ export function getDefaultState() {
         name: 'Work',
         icon: '◆',
         themeId: 'ocean-slate',
+        favorites: [],
         pinned: [],
         tabIds: []
       },
@@ -117,6 +118,7 @@ export function getDefaultState() {
         name: 'Research',
         icon: '◎',
         themeId: 'forest-sage',
+        favorites: [],
         pinned: [],
         tabIds: []
       }
@@ -168,6 +170,18 @@ export async function loadState() {
     const initial = getDefaultState();
     await chrome.storage.local.set({ arcState: initial });
     return initial;
+  }
+  let migrated = false;
+  const legacyFavs = Array.isArray(arcState.favorites) ? arcState.favorites : null;
+  arcState.spaces.forEach((sp, idx) => {
+    if (!Array.isArray(sp.favorites)) {
+      sp.favorites = idx === 0 && legacyFavs ? [...legacyFavs] : [];
+      migrated = true;
+    }
+  });
+  if (migrated) {
+    delete arcState.favorites;
+    await chrome.storage.local.set({ arcState });
   }
   return arcState;
 }

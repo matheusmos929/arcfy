@@ -95,7 +95,7 @@ export async function importArcEaselFromUrl(urlOrId, spaceId) {
   const metaRes = await fetch(`${FIRESTORE_BASE}/${encodeURIComponent(arcId)}`);
   if (!metaRes.ok) {
     if (metaRes.status === 403 || metaRes.status === 404) {
-      throw new Error('Easel not found or private — make sure sharing is enabled in Arc');
+      throw new Error('Easel not found or private. Make sure sharing is enabled in Arc.');
     }
     throw new Error(`Failed to fetch Arc Easel (${metaRes.status})`);
   }

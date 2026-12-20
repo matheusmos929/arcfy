@@ -1478,8 +1478,8 @@ async function syncPinDrawerBtn() {
   btnPinDrawer.style.color = pinned ? 'var(--accent)' : '';
   btnPinDrawer.title = isLeftDrawer
     ? pinned
-      ? 'Pinned on left — click for Auto-hide (Cmd+Shift+S)'
-      : 'Auto-hide — click to Pin open on left (Cmd+Shift+S)'
+      ? 'Pinned on left. Click for Auto-hide (Cmd+Shift+S)'
+      : 'Auto-hide. Click to Pin open on left (Cmd+Shift+S)'
     : 'Move to Left Sidebar (closes right Side Panel)';
 }
 

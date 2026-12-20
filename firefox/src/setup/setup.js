@@ -39,7 +39,7 @@ function buildCommand(os) {
       `[ -z "$P" ] && P=$(find "$HOME/Library/Application Support/Firefox/Profiles" -maxdepth 1 -type d -name '*default*' | head -n 1); ` +
       `mkdir -p "$P/chrome" && printf '%s' '${cssBase64}' | base64 -d > "$P/chrome/userChrome.css" && ` +
       `{ grep -q 'legacyUserProfileCustomizations.stylesheets' "$P/user.js" 2>/dev/null || printf '%s\n' 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' >> "$P/user.js"; } && ` +
-      `echo "Installed Arcfy theme into $P — restart Firefox!"`
+      `echo "Installed Arcfy theme into $P. Restart Firefox!"`
     );
   }
   if (os === 'linux') {
@@ -48,7 +48,7 @@ function buildCommand(os) {
       `[ -z "$P" ] && P=$(find "$HOME/.mozilla/firefox" -maxdepth 1 -type d -name '*default*' | head -n 1); ` +
       `mkdir -p "$P/chrome" && printf '%s' '${cssBase64}' | base64 -d > "$P/chrome/userChrome.css" && ` +
       `{ grep -q 'legacyUserProfileCustomizations.stylesheets' "$P/user.js" 2>/dev/null || printf '%s\n' 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' >> "$P/user.js"; } && ` +
-      `echo "Installed Arcfy theme into $P — restart Firefox!"`
+      `echo "Installed Arcfy theme into $P. Restart Firefox!"`
     );
   }
   // Windows PowerShell
@@ -83,7 +83,7 @@ document.getElementById('btn-copy-cmd').addEventListener('click', async () => {
     await navigator.clipboard.writeText(buildCommand(currentOs));
     showToast('Command copied! Paste into Terminal & restart Firefox');
   } catch {
-    showToast('Could not access clipboard — select and copy manually');
+    showToast('Could not access clipboard. Select and copy manually.');
   }
 });
 

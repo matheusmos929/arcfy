@@ -1,4 +1,4 @@
-// Arcfy Boosts Studio — Designed after Arc Browser's iconic Boost panel:
+// Arcfy Boosts Studio: Designed after Arc Browser's iconic Boost panel:
 // - 2D draggable Color Pad (dotted grid + gradient border + live color puck)
 // - Light/Dark Invert (💡), Sliders (🎛️), Clear Color (⊘)
 // - 4×5 Aa Font Grid (20 distinct fonts matching Arc's palette)

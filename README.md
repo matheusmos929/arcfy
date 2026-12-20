@@ -5,16 +5,16 @@
 <h1 align="center">Arcfy</h1>
 
 <p align="center">
-  <strong>Arcfy</strong> brings the iconic <strong>Arc Browser</strong> workflow—isolated Spaces, nested Folders, Live Easels, Smart Capture with annotations, and Arc Boosts—to permanent, major browsers with <strong>zero build step</strong>.
+  <strong>Arcfy</strong> brings the iconic <strong>Arc Browser</strong> workflow (isolated Spaces, nested Folders, Live Easels, Smart Capture with annotations, and Arc Boosts) to permanent, major browsers with <strong>zero build step</strong>.
 </p>
 
 > **Recommended Browser: Mozilla Firefox**
 > Arcfy is built **Firefox-first** and delivers the optimal Arc experience on **Mozilla Firefox**. Firefox is the only major, decades-old browser that natively gives extensions:
 > - A true **Left Sidebar** (`sidebar_action`) on every page
-> - **Container-isolated Spaces** (`contextualIdentities` + `tabs.hide`/`tabs.show`) — completely independent Google, Outlook, and web app logins per Space inside **one single window**
+> - **Container-isolated Spaces** (`contextualIdentities` + `tabs.hide`/`tabs.show`): completely independent Google, Outlook, and web app logins per Space inside **one single window**
 > - A **frameless Arc window** via `userChrome.css` (hides the top tab bar and auto-hides the address bar)
 >
-> A **Chromium build** (Microsoft Edge / Google Chrome) is also included in the root folder with Live Easels, Capture, Boosts, Nested Folders, and an injected Left-Edge Sidebar Drawer—with the caveat that Chromium does not allow extensions to isolate cookies per Space in a single window or hide the native browser chrome.
+> A **Chromium build** (Microsoft Edge / Google Chrome) is also included in the root folder with Live Easels, Capture, Boosts, Nested Folders, and an injected Left-Edge Sidebar Drawer, with the caveat that Chromium does not allow extensions to isolate cookies per Space in a single window or hide the native browser chrome.
 
 ---
 
@@ -24,24 +24,24 @@
   <tr>
     <td width="30%" valign="top" align="center">
       <img src="assets/screenshots/sidebar.png" alt="Arcfy Left Sidebar with Nested Folders and Isolated Spaces" width="240" /><br />
-      <sub><strong>Native Left Sidebar</strong> — URL pill, Favorites, Nested Folders &amp; Space Switcher</sub>
+      <sub><strong>Native Left Sidebar:</strong> URL pill, Favorites, Nested Folders &amp; Space Switcher</sub>
     </td>
     <td width="70%" valign="top" align="center">
       <img src="assets/screenshots/live-easel.png" alt="Arcfy Live Easel with Real-Time Web Capture" width="100%" /><br />
-      <sub><strong>Live Arc Easel</strong> — Real-time web captures, sticky notes, drawing tools &amp; 1-click <code>arc.net/e/...</code> import</sub>
+      <sub><strong>Live Arc Easel:</strong> Real-time web captures, sticky notes, drawing tools &amp; 1-click <code>arc.net/e/...</code> import</sub>
     </td>
   </tr>
   <tr>
     <td colspan="2" align="center">
       <img src="assets/screenshots/boosts-studio.png" alt="Arcfy Boosts Studio on Firefox" width="49%" />
       <img src="assets/screenshots/capture-editor.png" alt="Arcfy Smart Capture and Annotation Editor" width="49%" /><br />
-      <sub><strong>Boosts Studio</strong> (left) — 2D color pad, 20-font grid, Zap &amp; CSS &nbsp;|&nbsp; <strong>Smart Capture Editor</strong> (right) — auto-snap, shapes, opacity &amp; Add to Easel</sub>
+      <sub><strong>Boosts Studio</strong> (left): 2D color pad, 20-font grid, Zap &amp; CSS &nbsp;|&nbsp; <strong>Smart Capture Editor</strong> (right): auto-snap, shapes, opacity &amp; Add to Easel</sub>
     </td>
   </tr>
   <tr>
     <td colspan="2" align="center">
       <img src="assets/screenshots/setup-tab.png" alt="Arcfy Firefox First-Run Setup and Backup Tab" width="82%" /><br />
-      <sub><strong>First-Run Setup &amp; Full Backup</strong> — 1-command frameless window setup &amp; portable JSON backup/restore</sub>
+      <sub><strong>First-Run Setup &amp; Full Backup:</strong> 1-command frameless window setup &amp; portable JSON backup/restore</sub>
     </td>
   </tr>
 </table>
@@ -52,14 +52,14 @@
 
 ### ✦ Sidebar, Spaces & Tab Management
 - **Arc URL Pill & Site Control Center:** Displays the active site's clean domain with inline **Copy URL (`🔗`)** and **Site Controls (`[🎛️]`)** popover (Back/Forward/Reload, Boost, Capture, New Easel).
-- **Isolated Spaces (Firefox):** Each Space owns its own Firefox Container—stay signed into different Google/Outlook/work accounts in one window.
+- **Isolated Spaces (Firefox):** Each Space owns its own Firefox Container, so you can stay signed into different Google, Outlook, and work accounts in one window.
 - **Two-Finger Trackpad Swipe & Shortcuts:** Swipe left/right anywhere on the sidebar or press `Alt+Shift+Left` / `Alt+Shift+Right` to switch Spaces.
 - **Full Space Personalization:** Right-click or double-click any Space icon in the bottom dock to customize its **Space Name**, optional **Header Title**, **24 icons/emojis**, **custom uploaded image icon**, and **preset or custom theme color**.
 - **Unlimited Nested Folders & Drag-and-Drop:** Create collapsible folders inside folders, drag Today tabs up into Favorites/Pinned/Folders, and reorder everything effortlessly.
 - **Today Tabs + Clear/Archive & Little Arc Popups:** One-click Clear archives unpinned Today tabs; pop any tab into a Little Arc peek window.
 
 ### ▣ Infinite Live Arc Easels
-- **Real-Time Live Web Captures:** Embedded live cropped views (clock tickers, dashboards, calendars) that update continuously in real time—with instant **● Live / Static** toggle, reload, and Play/Edit mode.
+- **Real-Time Live Web Captures:** Embedded live cropped views (clock tickers, dashboards, calendars) that update continuously in real time, with instant **● Live / Static** toggle, reload, and Play/Edit mode.
 - **Canvas Tools:** Pan & pinch-zoom, Text, Sticky Notes, Frames, Arrows, Freehand Pen, image upload & clipboard paste (`Cmd+V`), and JSON export/import.
 - **Import Existing Arc Easels:** Click **Import Arc** inside any Easel and paste a shared `https://arc.net/e/...` link to convert it into a native, editable Arcfy Easel (preserving positions, pastel shapes, text, images, and live web capture crops).
 
@@ -80,11 +80,11 @@
 
 ## Installation
 
-### 1. Mozilla Firefox *(Recommended — Optimal Experience)*
+### 1. Mozilla Firefox *(Recommended, Optimal Experience)*
 
 #### Permanent 1-Click Install *(Signed by Mozilla)*
 1. Download **[arcfy-1.0.0.xpi](https://github.com/matheusmos929/arcfy/raw/main/arcfy-1.0.0.xpi)** (or drag-and-drop `arcfy-1.0.0.xpi` from this repo straight into Firefox).
-2. Click **Add** when Firefox prompts to install **Arcfy** — it stays installed permanently across restarts!
+2. Click **Add** when Firefox prompts to install **Arcfy**. It stays installed permanently across restarts!
 3. *(Optional, for the full frameless Arc look)* Install `firefox/userChrome.css` (automatically backs up any existing `userChrome.css`):
    - **macOS:** Double-click `firefox/install-theme.command` (or run `"./firefox/install-theme.command"` in Terminal), then fully quit (`Cmd+Q`) and reopen Firefox.
    - **Windows:** Double-click `firefox/install-theme.bat`, then restart Firefox.
@@ -102,15 +102,15 @@ Click the **`★` Setup** icon in the bottom-right of the sidebar → **Export B
 ### Uninstalling the Firefox Theme
 Because Firefox extensions are sandboxed from disk, uninstalling Arcfy automatically opens this guide so you can restore Firefox's default top tabs and address bar in one step:
 
-- **macOS:** Double-click `firefox/uninstall-theme.command` — or paste in Terminal:
+- **macOS:** Double-click `firefox/uninstall-theme.command`, or paste in Terminal:
   ```bash
   for P in "$HOME/Library/Application Support/Firefox/Profiles/"*; do [ -f "$P/chrome/userChrome.css.pre-arcfy.bak" ] && mv "$P/chrome/userChrome.css.pre-arcfy.bak" "$P/chrome/userChrome.css" || rm -f "$P/chrome/userChrome.css"; done
   ```
-- **Windows:** Double-click `firefox/uninstall-theme.bat` — or paste in PowerShell:
+- **Windows:** Double-click `firefox/uninstall-theme.bat`, or paste in PowerShell:
   ```powershell
   Get-ChildItem "$env:APPDATA\Mozilla\Firefox\Profiles" -Directory | ForEach-Object { $c="$($_.FullName)\chrome\userChrome.css"; if (Test-Path "$c.pre-arcfy.bak") { Move-Item "$c.pre-arcfy.bak" $c -Force } elseif (Test-Path $c) { Remove-Item $c -Force } }
   ```
-- **Linux:** Run `./firefox/uninstall-theme.sh` — or paste in terminal:
+- **Linux:** Run `./firefox/uninstall-theme.sh`, or paste in terminal:
   ```bash
   for P in "$HOME/.mozilla/firefox/"*; do [ -f "$P/chrome/userChrome.css.pre-arcfy.bak" ] && mv "$P/chrome/userChrome.css.pre-arcfy.bak" "$P/chrome/userChrome.css" || rm -f "$P/chrome/userChrome.css"; done
   ```
@@ -164,4 +164,4 @@ All shortcuts can be customized in `about:addons` (Firefox) or `edge://extension
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+MIT License. See [LICENSE](LICENSE) for details.

@@ -259,10 +259,10 @@ function renderItems() {
         const dot = document.createElement('span');
         dot.className = 'live-dot';
         liveToggleBtn.append(dot, document.createTextNode('Live'));
-        liveToggleBtn.title = 'Live web view active — click to pause to static snapshot';
+        liveToggleBtn.title = 'Live web view active (click to pause to static snapshot)';
       } else {
         liveToggleBtn.textContent = 'Static';
-        liveToggleBtn.title = 'Static snapshot — click to enable real-time Live view';
+        liveToggleBtn.title = 'Static snapshot (click to enable real-time Live view)';
       }
       liveToggleBtn.addEventListener('click', (e) => {
         e.stopPropagation();

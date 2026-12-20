@@ -799,7 +799,7 @@
               showPageToast('Saved capture PNG');
             }
           } catch {
-            showPageToast('Capture failed — try Save PNG instead');
+            showPageToast('Capture failed. Try Save PNG instead.');
           }
         });
       });

@@ -272,10 +272,31 @@ function getSpaceFavorites(space = getActiveSpace()) {
   return space.favorites;
 }
 
+function normalizeUrlForMatch(url) {
+  if (!url) return '';
+  try {
+    const u = new URL(url);
+    return `${u.origin}${u.pathname.replace(/\/+$/, '')}${u.search}`;
+  } catch {
+    return url.replace(/\/+$/, '');
+  }
+}
+
+function isFavoriteTab(tab, favs) {
+  if (!tab || !favs?.length) return false;
+  const tabNorm = normalizeUrlForMatch(tab.url);
+  return favs.some(
+    (f) =>
+      (f.tabId && f.tabId === tab.id) ||
+      (tabNorm && normalizeUrlForMatch(f.url) === tabNorm)
+  );
+}
+
 function renderFavorites() {
   favoritesGrid.innerHTML = '';
   const activeSpace = getActiveSpace();
   const favs = getSpaceFavorites(activeSpace);
+  const activeTab = liveTabs.find((t) => t.id === activeTabId);
 
   favoritesGrid.ondragover = (e) => {
     if (!dragPayload) return;
@@ -295,29 +316,42 @@ function renderFavorites() {
     if (!dragPayload) return;
     const spaceFavs = getSpaceFavorites();
     if (dragPayload.source === 'today') {
+      const tab = liveTabs.find((t) => t.id === dragPayload.tabId);
+      if (!tab?.url || /^(chrome|edge|about):/i.test(tab.url)) return;
+      if (isFavoriteTab(tab, spaceFavs)) {
+        showToast('Already in Space Favorites');
+        return;
+      }
       if (spaceFavs.length >= 6) {
         showToast('Favorites is full (max 6)');
         return;
       }
-      const tab = liveTabs.find((t) => t.id === dragPayload.tabId);
-      if (!tab?.url || /^(chrome|edge|about):/i.test(tab.url)) return;
       spaceFavs.push({
         id: uid('fav'),
         title: tab.title || tab.url,
         url: tab.url,
-        favicon: tab.favIconUrl || ''
+        favicon: tab.favIconUrl || '',
+        tabId: tab.id
       });
       await saveState(state);
-      renderFavorites();
-      showToast('Added to Space Favorites');
+      renderSpaceContent();
+      showToast('Moved to Space Favorites');
     } else if (dragPayload.source === 'pinned') {
       const space = getActiveSpace();
       const item = findInTree(space.pinned, dragPayload.itemId)?.item;
       if (!item || item.type !== 'tab' || !item.url) return;
+      if (spaceFavs.some((f) => normalizeUrlForMatch(f.url) === normalizeUrlForMatch(item.url))) {
+        removeFromTree(space.pinned, dragPayload.itemId);
+        await saveState(state);
+        renderSpaceContent();
+        showToast('Already in Space Favorites');
+        return;
+      }
       if (spaceFavs.length >= 6) {
         showToast('Favorites is full (max 6)');
         return;
       }
+      removeFromTree(space.pinned, dragPayload.itemId);
       spaceFavs.push({
         id: uid('fav'),
         title: item.title || item.url,
@@ -325,15 +359,16 @@ function renderFavorites() {
         favicon: item.favicon || ''
       });
       await saveState(state);
-      renderFavorites();
-      showToast('Added to Space Favorites');
+      renderSpaceContent();
+      showToast('Moved to Space Favorites');
     }
   };
 
   for (let idx = 0; idx < favs.length; idx++) {
     const fav = favs[idx];
     const tile = document.createElement('div');
-    tile.className = 'fav-tile';
+    const isActive = activeTab && isFavoriteTab(activeTab, [fav]);
+    tile.className = `fav-tile${isActive ? ' active' : ''}`;
     tile.title = fav.title || fav.url;
     tile.draggable = true;
 
@@ -388,21 +423,27 @@ function renderFavorites() {
       if (!space) return;
       space.favorites = getSpaceFavorites(space).filter((f) => f.id !== fav.id);
       await saveState(state);
-      renderFavorites();
+      renderSpaceContent();
     });
     tile.appendChild(rem);
 
     tile.addEventListener('click', async () => {
       const space = getActiveSpace();
+      const favNorm = normalizeUrlForMatch(fav.url);
       const existing = liveTabs.find(
         (t) =>
-          t.url === fav.url &&
-          (!space?.cookieStoreId || t.cookieStoreId === space.cookieStoreId)
+          (!space?.cookieStoreId || t.cookieStoreId === space.cookieStoreId) &&
+          ((fav.tabId && t.id === fav.tabId) ||
+            normalizeUrlForMatch(t.url) === favNorm)
       );
       if (existing) {
         await chrome.tabs.update(existing.id, { active: true });
       } else {
-        await createSpaceTab(fav.url);
+        const created = await createSpaceTab(fav.url);
+        if (created?.id) {
+          fav.tabId = created.id;
+          await saveState(state);
+        }
       }
     });
     favoritesGrid.appendChild(tile);
@@ -420,14 +461,19 @@ function renderFavorites() {
         return;
       }
       const spaceFavs = getSpaceFavorites();
+      if (isFavoriteTab(tab, spaceFavs)) {
+        showToast('Already in Space Favorites');
+        return;
+      }
       spaceFavs.push({
         id: uid('fav'),
         title: tab.title || tab.url,
         url: tab.url,
-        favicon: tab.favIconUrl || ''
+        favicon: tab.favIconUrl || '',
+        tabId: tab.id
       });
       await saveState(state);
-      renderFavorites();
+      renderSpaceContent();
       showToast('Added to Space Favorites');
     });
     favoritesGrid.appendChild(add);
@@ -827,11 +873,12 @@ function renderSpaceContent() {
     }
   }
 
-  // Render Today Tabs (belonging to this space, draggable to reorder or promote to Pinned/Favorites)
+  // Render Today Tabs (belonging to this space, excluding tabs already in this Space's Favorites)
   todayList.innerHTML = '';
+  const spaceFavs = getSpaceFavorites(space);
   const spaceTabs = space.tabIds
     .map((id) => liveTabs.find((t) => t.id === id))
-    .filter(Boolean);
+    .filter((t) => t && !isFavoriteTab(t, spaceFavs));
 
   for (const tab of spaceTabs) {
     const row = document.createElement('div');

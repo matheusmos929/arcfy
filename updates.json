@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "arcfy@matheusmos929.github.io": {
+      "updates": [
+        {
+          "version": "1.0.1",
+          "update_link": "https://github.com/matheusmos929/arcfy/raw/main/arcfy-1.0.1.xpi"
+        }
+      ]
+    }
+  }
+}

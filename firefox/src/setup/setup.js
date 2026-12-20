@@ -153,6 +153,55 @@ document.getElementById('backup-file-input')?.addEventListener('change', (e) => 
   e.target.value = '';
 });
 
+function compareSemver(a, b) {
+  const pa = String(a).split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = String(b).split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const diff = (pa[i] || 0) - (pb[i] || 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+const btnCheckUpdate = document.getElementById('btn-check-update');
+const btnInstallUpdate = document.getElementById('btn-install-update');
+const updateStatusEl = document.getElementById('update-status');
+
+if (updateStatusEl && api?.runtime?.getManifest) {
+  const ver = api.runtime.getManifest().version;
+  updateStatusEl.textContent = `Installed version: v${ver}. Firefox checks for updates automatically, or click to check now.`;
+}
+
+btnCheckUpdate?.addEventListener('click', async () => {
+  const currentVer = api?.runtime?.getManifest?.().version || '1.0.0';
+  btnCheckUpdate.disabled = true;
+  btnCheckUpdate.textContent = 'Checking...';
+  try {
+    const res = await fetch('https://raw.githubusercontent.com/matheusmos929/arcfy/main/updates.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const list = data?.addons?.['arcfy@matheusmos929.github.io']?.updates || [];
+    const latest = list[list.length - 1];
+    if (latest && compareSemver(latest.version, currentVer) > 0 && latest.update_link) {
+      updateStatusEl.textContent = `Update available: v${latest.version} (you have v${currentVer}). Click Install Update to upgrade.`;
+      btnInstallUpdate.href = latest.update_link;
+      btnInstallUpdate.textContent = `Install v${latest.version}`;
+      btnInstallUpdate.classList.remove('hidden');
+      showToast(`Arcfy v${latest.version} is available!`);
+    } else {
+      updateStatusEl.textContent = `You're up to date (v${currentVer}).`;
+      btnInstallUpdate.classList.add('hidden');
+      showToast(`You're on the latest version (v${currentVer})`);
+    }
+  } catch {
+    updateStatusEl.textContent = `Could not check for updates right now (installed: v${currentVer}).`;
+    showToast('Update check failed');
+  } finally {
+    btnCheckUpdate.disabled = false;
+    btnCheckUpdate.textContent = 'Check for Updates';
+  }
+});
+
 document.getElementById('btn-finish').addEventListener('click', async () => {
   await api.storage.local.set({ arcFirefoxSetupSeen: true });
   window.close();

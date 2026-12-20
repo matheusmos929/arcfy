@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Arcfy",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Native Left Sidebar, Container-isolated Spaces with independent logins, nested Folders, Live Arc Easels, Capture editor, and Boosts.",
   "browser_specific_settings": {
     "gecko": {
       "id": "arcfy@matheusmos929.github.io",
       "strict_min_version": "140.0",
+      "update_url": "https://raw.githubusercontent.com/matheusmos929/arcfy/main/updates.json",
       "data_collection_permissions": {
         "required": ["none"]
       }

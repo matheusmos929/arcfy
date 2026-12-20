@@ -435,34 +435,14 @@ function renderFavorites() {
     favoritesGrid.appendChild(tile);
   }
 
-  if (favs.length < 6) {
-    const add = document.createElement('button');
-    add.className = 'fav-tile fav-add-tile';
-    add.textContent = '+';
-    add.title = 'Add current tab to this Space\'s Favorites';
-    add.addEventListener('click', async () => {
-      const tab = liveTabs.find((t) => t.id === activeTabId);
-      if (!tab?.url || tab.url.startsWith('chrome://') || tab.url.startsWith('edge://')) {
-        showToast('Open a webpage to favorite it');
-        return;
-      }
-      const spaceFavs = getSpaceFavorites();
-      if (isFavoriteTab(tab, spaceFavs)) {
-        showToast('Already in Space Favorites');
-        return;
-      }
-      spaceFavs.push({
-        id: uid('fav'),
-        title: tab.title || tab.url,
-        url: tab.url,
-        favicon: tab.favIconUrl || '',
-        tabId: tab.id
-      });
-      await saveState(state);
-      renderSpaceContent();
-      showToast('Added to Space Favorites');
-    });
-    favoritesGrid.appendChild(add);
+  if (favs.length === 0) {
+    favoritesGrid.style.gridTemplateColumns = '1fr';
+    const empty = document.createElement('div');
+    empty.className = 'fav-empty-drop';
+    empty.textContent = 'Drag tabs here for Favorites';
+    favoritesGrid.appendChild(empty);
+  } else {
+    favoritesGrid.style.gridTemplateColumns = `repeat(${Math.min(favs.length, 3)}, 1fr)`;
   }
 }
 

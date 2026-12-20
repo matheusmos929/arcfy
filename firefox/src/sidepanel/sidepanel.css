@@ -286,6 +286,19 @@ html, body {
   box-shadow: 0 0 0 1px var(--accent-soft);
 }
 
+.fav-empty-drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: 11px;
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  letter-spacing: -0.01em;
+  opacity: 0.78;
+}
+
 .fav-tile img {
   width: 20px;
   height: 20px;

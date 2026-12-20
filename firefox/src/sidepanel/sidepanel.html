@@ -8,6 +8,30 @@
 </head>
 <body>
   <div id="app" class="sidebar-shell">
+    <!-- Always-visible Arc Navigation Row (Back, Forward, Reload) -->
+    <div class="nav-strip">
+      <div class="nav-strip-right">
+        <button id="btn-nav-back" class="nav-icon-btn" type="button" title="Back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+        </button>
+        <button id="btn-nav-forward" class="nav-icon-btn" type="button" title="Forward">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+        <button id="btn-nav-reload" class="nav-icon-btn" type="button" title="Reload">
+          <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
     <!-- Arc-style URL Pill & Site Control Center -->
     <header class="top-bar">
       <form id="omnibox-form" class="omnibox-wrap" autocomplete="off">
@@ -38,12 +62,6 @@
 
       <!-- Arc Site Control Center Popover -->
       <div id="site-popover" class="site-popover hidden" role="menu">
-        <div class="popover-nav-row">
-          <button id="btn-nav-back" class="pop-nav-btn" type="button" title="Back">←</button>
-          <button id="btn-nav-forward" class="pop-nav-btn" type="button" title="Forward">→</button>
-          <button id="btn-nav-reload" class="pop-nav-btn" type="button" title="Reload">↻</button>
-        </div>
-        <div class="popover-sep"></div>
         <button id="btn-boost" class="popover-item" type="button">
           <span class="pop-icon">✦</span>
           <span>Boost this Site</span>

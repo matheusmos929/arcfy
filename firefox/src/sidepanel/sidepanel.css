@@ -36,12 +36,45 @@ html, body {
   transition: background 0.35s ease;
 }
 
+/* Always-visible Arc Top Navigation Row (Back, Forward, Reload) */
+.nav-strip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 6px 10px 0;
+}
+
+.nav-strip-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.nav-icon-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
 /* Top Bar (Arc URL Pill + Site Control Popover) */
 .top-bar {
   position: relative;
   display: flex;
   align-items: center;
-  padding: 10px 10px 8px;
+  padding: 6px 10px 8px;
 }
 
 .omnibox-wrap {

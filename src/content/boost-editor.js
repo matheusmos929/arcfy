@@ -54,8 +54,7 @@
         enabled: false,
         padX: 0.30,
         padY: 0.25,
-        subX: 0.48,
-        subY: 0.78,
+        subAngle: 2.1,
         bg: '#1c1d26',
         text: '#f4f4f8',
         accent: '#818cf8',
@@ -101,9 +100,11 @@
     return { bg, text, puck };
   }
 
-  function colorFromPad(nx, ny, darkMode, subX = 0.48, subY = 0.78) {
+  function colorFromPad(nx, ny, darkMode, subAngle = 2.1) {
     const main = polarColor(nx, ny, darkMode, false);
-    const accent = polarColor(subX, subY, darkMode, true);
+    const angleNorm = (((subAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
+    const accentHue = Math.round(angleNorm * 360) % 360;
+    const accent = hslToHex(accentHue, 82, darkMode ? 68 : 42);
     return { bg: main.bg, text: main.text, accent, puck: main.puck, subPuck: accent };
   }
 
@@ -644,17 +645,18 @@
       // Color Pad pucks
       const nx = typeof boost.color.padX === 'number' ? boost.color.padX : 0.30;
       const ny = typeof boost.color.padY === 'number' ? boost.color.padY : 0.25;
-      const sx = typeof boost.color.subX === 'number' ? boost.color.subX : 0.48;
-      const sy = typeof boost.color.subY === 'number' ? boost.color.subY : 0.78;
+      const subAngle = typeof boost.color.subAngle === 'number' ? boost.color.subAngle : 2.1;
       const dark = Boolean(boost.color.invert);
-      const derived = colorFromPad(nx, ny, dark, sx, sy);
+      const derived = colorFromPad(nx, ny, dark, subAngle);
 
       puckMain.style.left = `${Math.round(nx * 100)}%`;
       puckMain.style.top = `${Math.round(ny * 100)}%`;
       puckMain.style.background = boost.color.enabled ? derived.puck : '#66666b';
 
-      puckSub.style.left = `${Math.round(sx * 100)}%`;
-      puckSub.style.top = `${Math.round(sy * 100)}%`;
+      const orbitX = Math.max(8, Math.min(92, nx * 100 + Math.cos(subAngle) * 16));
+      const orbitY = Math.max(10, Math.min(90, ny * 100 + Math.sin(subAngle) * 20));
+      puckSub.style.left = `${orbitX.toFixed(1)}%`;
+      puckSub.style.top = `${orbitY.toFixed(1)}%`;
       puckSub.style.background = boost.color.enabled ? derived.subPuck : '#242429';
 
       padFrame.style.background =
@@ -710,23 +712,21 @@
       }
     }
 
-    // Full 360° Rainbow 2D Color Pad with 2 independent pucks (Main + Accent)
+    // Full 360° Rainbow 2D Color Pad + Orbital Accent Dial
     let draggingPad = false;
     let draggingSub = false;
     function applyPadFromEvent(e) {
       const r = colorPad.getBoundingClientRect();
       const nx = Math.max(0.06, Math.min(0.94, (e.clientX - r.left) / r.width));
       const ny = Math.max(0.06, Math.min(0.94, (e.clientY - r.top) / r.height));
-      const sx = typeof boost.color.subX === 'number' ? boost.color.subX : 0.48;
-      const sy = typeof boost.color.subY === 'number' ? boost.color.subY : 0.78;
+      const subAngle = typeof boost.color.subAngle === 'number' ? boost.color.subAngle : 2.1;
       const dark = Boolean(boost.color.invert);
-      const derived = colorFromPad(nx, ny, dark, sx, sy);
+      const derived = colorFromPad(nx, ny, dark, subAngle);
       boost.enabled = true;
       boost.color.enabled = true;
       boost.color.padX = nx;
       boost.color.padY = ny;
-      boost.color.subX = sx;
-      boost.color.subY = sy;
+      boost.color.subAngle = subAngle;
       boost.color.bg = derived.bg;
       boost.color.text = derived.text;
       boost.color.accent = derived.accent;
@@ -738,14 +738,14 @@
       const r = colorPad.getBoundingClientRect();
       const nx = typeof boost.color.padX === 'number' ? boost.color.padX : 0.30;
       const ny = typeof boost.color.padY === 'number' ? boost.color.padY : 0.25;
-      const sx = Math.max(0.06, Math.min(0.94, (e.clientX - r.left) / r.width));
-      const sy = Math.max(0.06, Math.min(0.94, (e.clientY - r.top) / r.height));
+      const cx = r.left + nx * r.width;
+      const cy = r.top + ny * r.height;
+      const subAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
       const dark = Boolean(boost.color.invert);
-      const derived = colorFromPad(nx, ny, dark, sx, sy);
+      const derived = colorFromPad(nx, ny, dark, subAngle);
       boost.enabled = true;
       boost.color.enabled = true;
-      boost.color.subX = sx;
-      boost.color.subY = sy;
+      boost.color.subAngle = subAngle;
       boost.color.bg = derived.bg;
       boost.color.text = derived.text;
       boost.color.accent = derived.accent;
@@ -822,9 +822,8 @@
       if (boost.color.enabled) {
         const nx = typeof boost.color.padX === 'number' ? boost.color.padX : 0.30;
         const ny = typeof boost.color.padY === 'number' ? boost.color.padY : 0.25;
-        const sx = typeof boost.color.subX === 'number' ? boost.color.subX : 0.48;
-        const sy = typeof boost.color.subY === 'number' ? boost.color.subY : 0.78;
-        const derived = colorFromPad(nx, ny, boost.color.invert, sx, sy);
+        const subAngle = typeof boost.color.subAngle === 'number' ? boost.color.subAngle : 2.1;
+        const derived = colorFromPad(nx, ny, boost.color.invert, subAngle);
         boost.color.bg = derived.bg;
         boost.color.text = derived.text;
         boost.color.accent = derived.accent;

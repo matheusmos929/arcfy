@@ -155,8 +155,27 @@ async function switchSpaceByDelta(delta) {
 // Live Easel Framing Rules & Cookie Shim
 // ---------------------------------------------------------------------------
 const LIVE_CAPTURE_RULE_ID = 9001;
+const liveFrameTabIds = new Set();
+
+// Synchronous Firefox webRequestBlocking header stripper (strictly scoped to open Easel & Split View tabs).
+// Firefox's DNR modifyHeaders with tabIds can miss moz-extension:// subframes; webRequestBlocking is 100% reliable.
+if (api.webRequest?.onHeadersReceived) {
+  const STRIP_HEADERS_RE =
+    /^(x-frame-options|frame-options|content-security-policy|content-security-policy-report-only|x-content-security-policy|x-webkit-csp|cross-origin-embedder-policy|cross-origin-opener-policy|cross-origin-resource-policy)$/i;
+  api.webRequest.onHeadersReceived.addListener(
+    (details) => {
+      if (!liveFrameTabIds.has(details.tabId)) return;
+      const responseHeaders = (details.responseHeaders || []).filter(
+        (h) => !STRIP_HEADERS_RE.test(h.name)
+      );
+      return { responseHeaders };
+    },
+    { urls: ['<all_urls>'], types: ['sub_frame'] },
+    ['blocking', 'responseHeaders']
+  );
+}
+
 async function syncLiveCaptureRules(extraTabId = null) {
-  if (!api.declarativeNetRequest?.updateSessionRules) return;
   try {
     const easelPrefix = api.runtime.getURL('src/easel/easel.html');
     const splitPrefix = api.runtime.getURL('src/split/split.html');
@@ -164,13 +183,14 @@ async function syncLiveCaptureRules(extraTabId = null) {
       api.tabs.query({ url: `${easelPrefix}*` }),
       api.tabs.query({ url: `${splitPrefix}*` })
     ]);
-    const tabIdSet = new Set(
-      [...easelTabs, ...splitTabs]
-        .map((t) => t.id)
-        .filter((id) => typeof id === 'number')
-    );
-    if (typeof extraTabId === 'number') tabIdSet.add(extraTabId);
-    const tabIds = [...tabIdSet];
+    liveFrameTabIds.clear();
+    for (const t of [...easelTabs, ...splitTabs]) {
+      if (typeof t.id === 'number') liveFrameTabIds.add(t.id);
+    }
+    if (typeof extraTabId === 'number') liveFrameTabIds.add(extraTabId);
+    const tabIds = [...liveFrameTabIds];
+
+    if (!api.declarativeNetRequest?.updateSessionRules) return;
 
     const addRules =
       tabIds.length > 0

@@ -54,6 +54,7 @@
         enabled: false,
         padX: 0.76,
         padY: 0.56,
+        subAngle: 2.1,
         bg: '#1c1d26',
         text: '#f4f4f8',
         accent: '#818cf8',
@@ -81,15 +82,17 @@
     return `#${hex(f(0))}${hex(f(8))}${hex(f(4))}`;
   }
 
-  function colorFromPad(nx, ny, darkMode) {
+  function colorFromPad(nx, ny, darkMode, subAngle = 2.1) {
     const hue = Math.round(nx * 360);
     const sat = Math.round(14 + (1 - Math.abs(ny - 0.5) * 1.4) * 62);
     const bgLight = darkMode ? Math.round(10 + (1 - ny) * 18) : Math.round(84 + (1 - ny) * 13);
     const bg = hslToHex(hue, Math.max(8, Math.min(72, sat)), bgLight);
     const text = darkMode ? hslToHex(hue, 18, 93) : hslToHex(hue, 26, 15);
-    const accent = hslToHex((hue + 18) % 360, 74, darkMode ? 70 : 42);
+    const angleNorm = (((subAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
+    const accentHue = (hue + Math.round(angleNorm * 360)) % 360;
+    const accent = hslToHex(accentHue, 78, darkMode ? 68 : 44);
     const puck = hslToHex(hue, Math.max(12, Math.min(82, sat + 12)), darkMode ? 42 : 52);
-    const subPuck = hslToHex(hue, Math.max(8, sat), darkMode ? 18 : 26);
+    const subPuck = accent;
     return { bg, text, accent, puck, subPuck };
   }
 
@@ -304,7 +307,12 @@
         border: 2.5px solid #ffffff;
         box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
         transform: translate(-50%, -50%);
-        pointer-events: none;
+        pointer-events: auto;
+        cursor: grab;
+        z-index: 2;
+      }
+      .puck-sub:active {
+        cursor: grabbing;
       }
 
       /* 3-button Color Action Row */
@@ -624,15 +632,18 @@
       // Color Pad pucks
       const nx = typeof boost.color.padX === 'number' ? boost.color.padX : 0.76;
       const ny = typeof boost.color.padY === 'number' ? boost.color.padY : 0.56;
+      const subAngle = typeof boost.color.subAngle === 'number' ? boost.color.subAngle : 2.1;
       const dark = Boolean(boost.color.invert) || ny > 0.52;
-      const derived = colorFromPad(nx, ny, dark);
+      const derived = colorFromPad(nx, ny, dark, subAngle);
 
       puckMain.style.left = `${Math.round(nx * 100)}%`;
       puckMain.style.top = `${Math.round(ny * 100)}%`;
       puckMain.style.background = boost.color.enabled ? derived.puck : '#66666b';
 
-      puckSub.style.left = `${Math.max(12, Math.round(nx * 100) - 10)}%`;
-      puckSub.style.top = `${Math.min(88, Math.round(ny * 100) + 17)}%`;
+      const orbitX = Math.max(8, Math.min(92, nx * 100 + Math.cos(subAngle) * 16));
+      const orbitY = Math.max(10, Math.min(90, ny * 100 + Math.sin(subAngle) * 20));
+      puckSub.style.left = `${orbitX.toFixed(1)}%`;
+      puckSub.style.top = `${orbitY.toFixed(1)}%`;
       puckSub.style.background = boost.color.enabled ? derived.subPuck : '#242429';
 
       if (boost.color.enabled) {
@@ -692,18 +703,21 @@
       }
     }
 
-    // Draggable 2D Color Pad
+    // Draggable 2D Color Pad + Orbital Secondary Accent Dial
     let draggingPad = false;
+    let draggingSub = false;
     function applyPadFromEvent(e) {
       const r = colorPad.getBoundingClientRect();
       const nx = Math.max(0.05, Math.min(0.95, (e.clientX - r.left) / r.width));
       const ny = Math.max(0.05, Math.min(0.95, (e.clientY - r.top) / r.height));
+      const subAngle = typeof boost.color.subAngle === 'number' ? boost.color.subAngle : 2.1;
       const dark = Boolean(boost.color.invert) || ny > 0.52;
-      const derived = colorFromPad(nx, ny, dark);
+      const derived = colorFromPad(nx, ny, dark, subAngle);
       boost.enabled = true;
       boost.color.enabled = true;
       boost.color.padX = nx;
       boost.color.padY = ny;
+      boost.color.subAngle = subAngle;
       boost.color.bg = derived.bg;
       boost.color.text = derived.text;
       boost.color.accent = derived.accent;
@@ -711,16 +725,44 @@
       persist();
     }
 
+    function applySubDialFromEvent(e) {
+      const r = colorPad.getBoundingClientRect();
+      const nx = typeof boost.color.padX === 'number' ? boost.color.padX : 0.76;
+      const ny = typeof boost.color.padY === 'number' ? boost.color.padY : 0.56;
+      const cx = r.left + nx * r.width;
+      const cy = r.top + ny * r.height;
+      const subAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
+      const dark = Boolean(boost.color.invert) || ny > 0.52;
+      const derived = colorFromPad(nx, ny, dark, subAngle);
+      boost.enabled = true;
+      boost.color.enabled = true;
+      boost.color.subAngle = subAngle;
+      boost.color.bg = derived.bg;
+      boost.color.text = derived.text;
+      boost.color.accent = derived.accent;
+      syncUI();
+      persist();
+    }
+
+    puckSub.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      draggingSub = true;
+      applySubDialFromEvent(e);
+    });
     colorPad.addEventListener('mousedown', (e) => {
+      if (e.target === puckSub) return;
       e.preventDefault();
       draggingPad = true;
       applyPadFromEvent(e);
     });
     const onPadMove = (e) => {
-      if (draggingPad) applyPadFromEvent(e);
+      if (draggingSub) applySubDialFromEvent(e);
+      else if (draggingPad) applyPadFromEvent(e);
     };
     const onPadUp = () => {
       draggingPad = false;
+      draggingSub = false;
     };
     window.addEventListener('mousemove', onPadMove);
     window.addEventListener('mouseup', onPadUp);

@@ -245,6 +245,7 @@ function removePinnedItem(space, itemId) {
 function makePinnedItemFromTodayTab(tabId) {
   const tab = liveTabs.find((t) => t.id === tabId);
   if (!tab?.url) return null;
+  standaloneTodayTabIds.delete(tab.id);
   return {
     id: uid('pin'),
     type: 'tab',
@@ -275,6 +276,55 @@ function isPinnedItemMatch(tab, item) {
   if (item.tabId && item.tabId === tab.id) return true;
   const tabNorm = normalizeUrlForMatch(tab.url);
   return Boolean(tabNorm && item.url && normalizeUrlForMatch(item.url) === tabNorm);
+}
+
+const standaloneTodayTabIds = new Set();
+
+function findPinnedLiveTab(item, space) {
+  if (!item) return null;
+  const inSpace = (t) => !space?.cookieStoreId || t.cookieStoreId === space.cookieStoreId;
+  if (item.tabId) {
+    const byId = liveTabs.find((t) => inSpace(t) && t.id === item.tabId);
+    if (byId) return byId;
+  }
+  return liveTabs.find(
+    (t) => inSpace(t) && !standaloneTodayTabIds.has(t.id) && isPinnedItemMatch(t, item)
+  ) || null;
+}
+
+function getClaimedSpaceTabIds(space) {
+  const claimed = new Set();
+  if (!space) return claimed;
+  const spaceLiveTabs = (space.tabIds || [])
+    .map((id) => liveTabs.find((t) => t.id === id))
+    .filter(Boolean);
+  const liveIdSet = new Set(liveTabs.map((t) => t.id));
+  for (const id of standaloneTodayTabIds) {
+    if (!liveIdSet.has(id)) standaloneTodayTabIds.delete(id);
+  }
+
+  const claimOne = (tabId, matcher) => {
+    if (tabId) {
+      const byId = spaceLiveTabs.find((t) => t.id === tabId && !claimed.has(t.id));
+      if (byId) {
+        claimed.add(byId.id);
+        return;
+      }
+    }
+    const byUrl = spaceLiveTabs.find(
+      (t) => !claimed.has(t.id) && !standaloneTodayTabIds.has(t.id) && matcher(t)
+    );
+    if (byUrl) claimed.add(byUrl.id);
+  };
+
+  for (const fav of getSpaceFavorites(space)) {
+    const favNorm = normalizeUrlForMatch(fav.url);
+    claimOne(fav.tabId, (t) => Boolean(favNorm && normalizeUrlForMatch(t.url) === favNorm));
+  }
+  for (const item of collectPinnedItems(space.pinned)) {
+    claimOne(item.tabId, (t) => isPinnedItemMatch(t, item));
+  }
+  return claimed;
 }
 
 function isPinnedTab(tab, space) {
@@ -531,11 +581,17 @@ function extractUnreadBadge(title) {
 
 function findFavoriteLiveTab(fav, space) {
   const favNorm = normalizeUrlForMatch(fav.url);
+  const inSpace = (t) => !space?.cookieStoreId || t.cookieStoreId === space.cookieStoreId;
+  if (fav.tabId) {
+    const byId = liveTabs.find((t) => inSpace(t) && t.id === fav.tabId);
+    if (byId) return byId;
+  }
   return liveTabs.find(
     (t) =>
-      (!space?.cookieStoreId || t.cookieStoreId === space.cookieStoreId) &&
-      ((fav.tabId && t.id === fav.tabId) || normalizeUrlForMatch(t.url) === favNorm)
-  );
+      inSpace(t) &&
+      !standaloneTodayTabIds.has(t.id) &&
+      normalizeUrlForMatch(t.url) === favNorm
+  ) || null;
 }
 
 function openInSplitView(targetUrl) {
@@ -675,7 +731,11 @@ function openFavoriteContextMenu(e, fav, space) {
     {
       label: 'Duplicate',
       action: async () => {
-        await createSpaceTab(fav.url);
+        const created = await createSpaceTab(liveTab?.url || fav.url);
+        if (created?.id) {
+          standaloneTodayTabIds.add(created.id);
+          renderSpaceContent();
+        }
       }
     },
     {
@@ -980,7 +1040,8 @@ function renderFavorites() {
   for (let idx = 0; idx < favs.length; idx++) {
     const fav = favs[idx];
     const tile = document.createElement('div');
-    const isActive = activeTab && isFavoriteTab(activeTab, [fav]);
+    const favLiveTab = findFavoriteLiveTab(fav, activeSpace);
+    const isActive = Boolean(favLiveTab && favLiveTab.id === activeTabId);
     tile.className = `fav-tile${isActive ? ' active' : ''}`;
     tile.title = fav.title || fav.url;
     tile.draggable = true;
@@ -1037,7 +1098,6 @@ function renderFavorites() {
       openFavoriteContextMenu(e, fav, activeSpace);
     });
 
-    const favLiveTab = findFavoriteLiveTab(fav, activeSpace);
     const unread = extractUnreadBadge(favLiveTab?.title);
     if (unread) {
       const badge = document.createElement('span');
@@ -1063,13 +1123,7 @@ function renderFavorites() {
     tile.addEventListener('click', async (e) => {
       if (isNonPrimaryOrCtxClick(e)) return;
       const space = getActiveSpace();
-      const favNorm = normalizeUrlForMatch(fav.url);
-      const existing = liveTabs.find(
-        (t) =>
-          (!space?.cookieStoreId || t.cookieStoreId === space.cookieStoreId) &&
-          ((fav.tabId && t.id === fav.tabId) ||
-            normalizeUrlForMatch(t.url) === favNorm)
-      );
+      const existing = findFavoriteLiveTab(fav, space);
       if (existing) {
         await chrome.tabs.update(existing.id, { active: true });
       } else {
@@ -1347,7 +1401,13 @@ function openPinnedContextMenu(e, space, item, titleEl) {
           {
             label: 'Duplicate',
             action: async () => {
-              if (item.url) await createSpaceTab(item.url);
+              const targetUrl = liveTab?.url || item.url;
+              if (!targetUrl) return;
+              const created = await createSpaceTab(targetUrl);
+              if (created?.id) {
+                standaloneTodayTabIds.add(created.id);
+                renderSpaceContent();
+              }
             }
           }
         ]
@@ -1388,8 +1448,8 @@ function openPinnedContextMenu(e, space, item, titleEl) {
 function buildPinnedItemRow(space, item, parentList) {
   const row = document.createElement('div');
   const isEasel = item.type === 'easel';
-  const activeTab = liveTabs.find((t) => t.id === activeTabId);
-  const isActive = activeTab && isPinnedItemMatch(activeTab, item);
+  const openTab = findPinnedLiveTab(item, space);
+  const isActive = Boolean(openTab && openTab.id === activeTabId);
   row.className = `tab-row${isEasel ? ' is-easel' : ''}${isActive ? ' active' : ''}`;
   row.draggable = true;
 
@@ -1497,11 +1557,6 @@ function buildPinnedItemRow(space, item, parentList) {
 
   const actions = document.createElement('div');
   actions.className = 'row-actions';
-  const openTab = liveTabs.find(
-    (t) =>
-      (!space?.cookieStoreId || t.cookieStoreId === space.cookieStoreId) &&
-      isPinnedItemMatch(t, item)
-  );
   const actionBtn = document.createElement('button');
   actionBtn.className = 'row-btn';
   if (openTab) {
@@ -1532,11 +1587,7 @@ function buildPinnedItemRow(space, item, parentList) {
     if (isEasel) {
       openEasel(item.easelId);
     } else {
-      const existing = liveTabs.find(
-        (t) =>
-          (!space?.cookieStoreId || t.cookieStoreId === space.cookieStoreId) &&
-          isPinnedItemMatch(t, item)
-      );
+      const existing = findPinnedLiveTab(item, space);
       if (existing) {
         await chrome.tabs.update(existing.id, { active: true });
       } else {
@@ -2006,12 +2057,13 @@ function renderSpaceContent() {
     }
   }
 
-  // Render Today Tabs (excluding tabs already open in this Space's Favorites or Pinned section)
+  // Render Today Tabs (excluding the single live tab claimed by each Favorite or Pinned item)
   todayList.innerHTML = '';
   const spaceFavs = getSpaceFavorites(space);
+  const claimedTabIds = getClaimedSpaceTabIds(space);
   const spaceTabs = space.tabIds
     .map((id) => liveTabs.find((t) => t.id === id))
-    .filter((t) => t && !isFavoriteTab(t, spaceFavs) && !isPinnedTab(t, space));
+    .filter((t) => t && !claimedTabIds.has(t.id));
 
   const NONE_SPLIT = -1;
   const renderedSplitIds = new Set();
@@ -2380,6 +2432,91 @@ function renderSpaceContent() {
       e.stopPropagation();
       openSpaceModal('edit', s.id);
     });
+
+    if (s.id !== space.id) {
+      btn.addEventListener('dragover', (e) => {
+        if (!dragPayload) return;
+        if (!['today', 'pinned', 'favorite'].includes(dragPayload.source)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        btn.classList.add('drop-zone-active');
+      });
+      btn.addEventListener('dragleave', () => {
+        btn.classList.remove('drop-zone-active');
+      });
+      btn.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        clearDropIndicators();
+        if (!dragPayload) return;
+        const target = state.spaces.find((x) => x.id === s.id);
+        if (!target || target.id === space.id) return;
+
+        if (dragPayload.source === 'today') {
+          const ids = getDraggedTodayIds();
+          clearTodaySelection();
+          const tabsToMove = ids
+            .map((id) => liveTabs.find((t) => t.id === id))
+            .filter((t) => t?.url);
+          if (tabsToMove.length === 0) return;
+          const newIds = [];
+          const oldIds = [];
+          for (const t of tabsToMove) {
+            const opts = { url: t.url, active: false };
+            if (target.cookieStoreId && !/^moz-extension:/i.test(t.url)) {
+              opts.cookieStoreId = target.cookieStoreId;
+            }
+            const created = await chrome.tabs.create(opts);
+            if (created?.id) {
+              target.tabIds.push(created.id);
+              newIds.push(created.id);
+            }
+            oldIds.push(t.id);
+          }
+          if (newIds.length > 0 && chrome.tabs.hide) {
+            await chrome.tabs.hide(newIds).catch(() => {});
+          }
+          space.tabIds = space.tabIds.filter((id) => !oldIds.includes(id));
+          await saveState(state);
+          await safeCloseTabs(oldIds);
+          renderSpaceContent();
+          showToast(
+            tabsToMove.length === 1
+              ? `Moved to ${target.name}`
+              : `Moved ${tabsToMove.length} tabs to ${target.name}`
+          );
+        } else if (dragPayload.source === 'pinned') {
+          const moved = removePinnedItem(space, dragPayload.itemId);
+          if (!moved) return;
+          const clearTabIds = (node) => {
+            if (!node) return;
+            node.tabId = undefined;
+            if (Array.isArray(node.items)) node.items.forEach(clearTabIds);
+          };
+          clearTabIds(moved);
+          target.pinned.push(moved);
+          await saveState(state);
+          renderSpaceContent();
+          showToast(`Moved to ${target.name}`);
+        } else if (dragPayload.source === 'favorite') {
+          const srcFavs = getSpaceFavorites(space);
+          const dstFavs = getSpaceFavorites(target);
+          if (dstFavs.length >= 20) {
+            showToast(`${target.name} Favorites is full (max 20)`);
+            return;
+          }
+          const idx = srcFavs.findIndex((f) => f.id === dragPayload.favId);
+          if (idx === -1) return;
+          const [movedFav] = srcFavs.splice(idx, 1);
+          movedFav.tabId = undefined;
+          dstFavs.push(movedFav);
+          await saveState(state);
+          renderSpaceContent();
+          showToast(`Moved Favorite to ${target.name}`);
+        }
+      });
+    }
+
     spaceDots.appendChild(btn);
   }
 }

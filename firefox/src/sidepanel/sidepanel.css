@@ -958,6 +958,13 @@ html, body {
   color: var(--accent);
 }
 
+.space-dot.drop-zone-active {
+  background: rgba(124, 138, 255, 0.28);
+  border-color: var(--accent);
+  color: #fff;
+  transform: scale(1.14);
+}
+
 .dock-right {
   display: flex;
   align-items: center;

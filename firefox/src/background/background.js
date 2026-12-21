@@ -162,9 +162,19 @@ const liveFrameTabIds = new Set();
 if (api.webRequest?.onHeadersReceived) {
   const STRIP_HEADERS_RE =
     /^(x-frame-options|frame-options|content-security-policy|content-security-policy-report-only|x-content-security-policy|x-webkit-csp|cross-origin-embedder-policy|cross-origin-opener-policy|cross-origin-resource-policy)$/i;
+  const easelPrefix = api.runtime.getURL('src/easel/easel.html');
+  const splitPrefix = api.runtime.getURL('src/split/split.html');
   api.webRequest.onHeadersReceived.addListener(
     (details) => {
-      if (!liveFrameTabIds.has(details.tabId)) return;
+      const fromArcfyPage =
+        details.documentUrl?.startsWith(easelPrefix) ||
+        details.documentUrl?.startsWith(splitPrefix) ||
+        details.originUrl?.startsWith(easelPrefix) ||
+        details.originUrl?.startsWith(splitPrefix);
+      if (fromArcfyPage && typeof details.tabId === 'number') {
+        liveFrameTabIds.add(details.tabId);
+      }
+      if (!fromArcfyPage && !liveFrameTabIds.has(details.tabId)) return;
       const responseHeaders = (details.responseHeaders || []).filter(
         (h) => !STRIP_HEADERS_RE.test(h.name)
       );

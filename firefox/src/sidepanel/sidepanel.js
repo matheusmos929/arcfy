@@ -273,25 +273,28 @@ function isPinnedTab(tab, space) {
 function createFolderIconSvg(collapsed) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('width', '15');
-  svg.setAttribute('height', '15');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
   svg.setAttribute('viewBox', '0 0 24 24');
-  const path = document.createElementNS(ns, 'path');
   if (collapsed) {
-    svg.setAttribute('fill', 'currentColor');
-    svg.setAttribute('opacity', '0.9');
-    path.setAttribute('d', 'M3 6a2 2 0 0 1 2-2h4.6a2 2 0 0 1 1.4.58L12.4 6H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z');
-  } else {
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '2');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    path.setAttribute('d', 'M2 8a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8z');
+    // Crisp closed folder
+    const path = document.createElementNS(ns, 'path');
     path.setAttribute('fill', 'currentColor');
-    path.setAttribute('fill-opacity', '0.24');
+    path.setAttribute('opacity', '0.88');
+    path.setAttribute('d', 'M3 6.5A2.5 2.5 0 0 1 5.5 4h4.1c.66 0 1.3.26 1.77.73L12.64 6H18.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11z');
+    svg.appendChild(path);
+  } else {
+    // Distinct Arc-style open folder with tilted front flap
+    const back = document.createElementNS(ns, 'path');
+    back.setAttribute('fill', 'currentColor');
+    back.setAttribute('opacity', '0.45');
+    back.setAttribute('d', 'M3 6.5A2.5 2.5 0 0 1 5.5 4h4c.66 0 1.3.26 1.77.73L12.5 6H18a2 2 0 0 1 2 2v2H4.8L3 16.5v-10z');
+    const flap = document.createElementNS(ns, 'path');
+    flap.setAttribute('fill', 'currentColor');
+    flap.setAttribute('d', 'M4.7 10.5h16.2a1.4 1.4 0 0 1 1.36 1.72l-1.5 6.3A2 2 0 0 1 18.82 20H4.3a1.5 1.5 0 0 1-1.46-1.84l1.5-6.3a1.4 1.4 0 0 1 1.36-1.36z');
+    svg.appendChild(back);
+    svg.appendChild(flap);
   }
-  svg.appendChild(path);
   return svg;
 }
 
@@ -1392,17 +1395,34 @@ function buildPinnedItemRow(space, item, parentList) {
 
   const actions = document.createElement('div');
   actions.className = 'row-actions';
-  const unpin = document.createElement('button');
-  unpin.className = 'row-btn';
-  unpin.textContent = '×';
-  unpin.title = isEasel ? 'Remove Easel from Space' : 'Unpin';
-  unpin.addEventListener('click', async (e) => {
-    e.stopPropagation();
-    removePinnedItem(space, item.id);
-    await saveState(state);
-    renderSpaceContent();
-  });
-  actions.appendChild(unpin);
+  const openTab = liveTabs.find(
+    (t) =>
+      (!space?.cookieStoreId || t.cookieStoreId === space.cookieStoreId) &&
+      isPinnedItemMatch(t, item)
+  );
+  const actionBtn = document.createElement('button');
+  actionBtn.className = 'row-btn';
+  if (openTab) {
+    actionBtn.textContent = '−';
+    actionBtn.title = 'Close Tab (keeps Pin)';
+    actionBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await chrome.tabs.remove(openTab.id);
+      item.tabId = undefined;
+      await saveState(state);
+      renderSpaceContent();
+    });
+  } else {
+    actionBtn.textContent = '×';
+    actionBtn.title = isEasel ? 'Remove Easel from Space' : 'Remove Pin';
+    actionBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      removePinnedItem(space, item.id);
+      await saveState(state);
+      renderSpaceContent();
+    });
+  }
+  actions.appendChild(actionBtn);
   row.appendChild(actions);
 
   row.addEventListener('click', async (e) => {
@@ -1519,6 +1539,12 @@ function buildFolderGroup(space, folder, parentList) {
       renderSpaceContent();
     }
   });
+
+  const chevron = document.createElement('span');
+  chevron.className = 'folder-chevron';
+  chevron.textContent = folder.collapsed ? '▸' : '▾';
+  chevron.style.cssText = 'font-size:10px;opacity:0.55;width:9px;text-align:center;flex-shrink:0;';
+  row.appendChild(chevron);
 
   const glyph = document.createElement('span');
   glyph.className = 'folder-glyph';

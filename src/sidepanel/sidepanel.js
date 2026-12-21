@@ -1294,17 +1294,30 @@ function buildPinnedItemRow(space, item, parentList) {
 
   const actions = document.createElement('div');
   actions.className = 'row-actions';
-  const unpin = document.createElement('button');
-  unpin.className = 'row-btn';
-  unpin.textContent = '×';
-  unpin.title = isEasel ? 'Remove Easel from Space' : 'Unpin';
-  unpin.addEventListener('click', async (e) => {
-    e.stopPropagation();
-    removePinnedItem(space, item.id);
-    await saveState(state);
-    renderSpaceContent();
-  });
-  actions.appendChild(unpin);
+  const openTab = liveTabs.find((t) => isPinnedItemMatch(t, item));
+  const actionBtn = document.createElement('button');
+  actionBtn.className = 'row-btn';
+  if (openTab) {
+    actionBtn.textContent = '−';
+    actionBtn.title = 'Close Tab (keeps Pin)';
+    actionBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await chrome.tabs.remove(openTab.id);
+      item.tabId = undefined;
+      await saveState(state);
+      renderSpaceContent();
+    });
+  } else {
+    actionBtn.textContent = '×';
+    actionBtn.title = isEasel ? 'Remove Easel from Space' : 'Remove Pin';
+    actionBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      removePinnedItem(space, item.id);
+      await saveState(state);
+      renderSpaceContent();
+    });
+  }
+  actions.appendChild(actionBtn);
   row.appendChild(actions);
 
   row.addEventListener('click', async (e) => {

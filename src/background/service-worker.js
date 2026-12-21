@@ -7,7 +7,7 @@ chrome.sidePanel
 
 // Allow live cropped iframes ONLY inside open Arcfy Easel tabs.
 const LIVE_CAPTURE_RULE_ID = 9001;
-async function syncLiveCaptureRules() {
+async function syncLiveCaptureRules(extraTabId = null) {
   try {
     const easelPrefix = chrome.runtime.getURL('src/easel/easel.html');
     const splitPrefix = chrome.runtime.getURL('src/split/split.html');
@@ -15,9 +15,13 @@ async function syncLiveCaptureRules() {
       chrome.tabs.query({ url: `${easelPrefix}*` }),
       chrome.tabs.query({ url: `${splitPrefix}*` })
     ]);
-    const tabIds = [...easelTabs, ...splitTabs]
-      .map((t) => t.id)
-      .filter((id) => typeof id === 'number');
+    const tabIdSet = new Set(
+      [...easelTabs, ...splitTabs]
+        .map((t) => t.id)
+        .filter((id) => typeof id === 'number')
+    );
+    if (typeof extraTabId === 'number') tabIdSet.add(extraTabId);
+    const tabIds = [...tabIdSet];
 
     const addRules =
       tabIds.length > 0
@@ -30,10 +34,17 @@ async function syncLiveCaptureRules() {
                 responseHeaders: [
                   { header: 'x-frame-options', operation: 'remove' },
                   { header: 'frame-options', operation: 'remove' },
-                  { header: 'content-security-policy', operation: 'remove' }
+                  { header: 'content-security-policy', operation: 'remove' },
+                  { header: 'content-security-policy-report-only', operation: 'remove' },
+                  { header: 'x-content-security-policy', operation: 'remove' },
+                  { header: 'x-webkit-csp', operation: 'remove' },
+                  { header: 'cross-origin-embedder-policy', operation: 'remove' },
+                  { header: 'cross-origin-opener-policy', operation: 'remove' },
+                  { header: 'cross-origin-resource-policy', operation: 'remove' }
                 ]
               },
               condition: {
+                urlFilter: '*',
                 tabIds,
                 resourceTypes: ['sub_frame']
               }
@@ -466,6 +477,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
 
       sendResponse({ ok: true, easelId });
+      return;
+    }
+
+    if (msg.type === 'ARC_SYNC_LIVE_RULES') {
+      await syncLiveCaptureRules(sender?.tab?.id ?? null);
+      sendResponse({ ok: true });
       return;
     }
 

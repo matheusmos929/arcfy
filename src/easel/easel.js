@@ -839,6 +839,7 @@ async function init() {
   titleInput.value = easel.title;
   document.title = `${easel.title} · Arc Easel`;
   viewport.classList.toggle('show-grid', easel.grid !== false);
+  await chrome.runtime.sendMessage({ type: 'ARC_SYNC_LIVE_RULES' }).catch(() => {});
   renderSwatches();
   renderItems();
   renderVectors();

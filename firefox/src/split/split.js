@@ -206,5 +206,8 @@ divider.addEventListener('dblclick', () => {
 
 bindPane('left', leftPane);
 bindPane('right', rightPane);
-setPaneUrl('left', leftUrl);
-setPaneUrl('right', rightUrl);
+(async () => {
+  await api.runtime.sendMessage({ type: 'ARC_SYNC_LIVE_RULES' }).catch(() => {});
+  setPaneUrl('left', leftUrl);
+  setPaneUrl('right', rightUrl);
+})();

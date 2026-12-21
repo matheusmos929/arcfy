@@ -155,7 +155,7 @@ async function switchSpaceByDelta(delta) {
 // Live Easel Framing Rules & Cookie Shim
 // ---------------------------------------------------------------------------
 const LIVE_CAPTURE_RULE_ID = 9001;
-async function syncLiveCaptureRules() {
+async function syncLiveCaptureRules(extraTabId = null) {
   if (!api.declarativeNetRequest?.updateSessionRules) return;
   try {
     const easelPrefix = api.runtime.getURL('src/easel/easel.html');
@@ -164,9 +164,13 @@ async function syncLiveCaptureRules() {
       api.tabs.query({ url: `${easelPrefix}*` }),
       api.tabs.query({ url: `${splitPrefix}*` })
     ]);
-    const tabIds = [...easelTabs, ...splitTabs]
-      .map((t) => t.id)
-      .filter((id) => typeof id === 'number');
+    const tabIdSet = new Set(
+      [...easelTabs, ...splitTabs]
+        .map((t) => t.id)
+        .filter((id) => typeof id === 'number')
+    );
+    if (typeof extraTabId === 'number') tabIdSet.add(extraTabId);
+    const tabIds = [...tabIdSet];
 
     const addRules =
       tabIds.length > 0
@@ -179,10 +183,17 @@ async function syncLiveCaptureRules() {
                 responseHeaders: [
                   { header: 'x-frame-options', operation: 'remove' },
                   { header: 'frame-options', operation: 'remove' },
-                  { header: 'content-security-policy', operation: 'remove' }
+                  { header: 'content-security-policy', operation: 'remove' },
+                  { header: 'content-security-policy-report-only', operation: 'remove' },
+                  { header: 'x-content-security-policy', operation: 'remove' },
+                  { header: 'x-webkit-csp', operation: 'remove' },
+                  { header: 'cross-origin-embedder-policy', operation: 'remove' },
+                  { header: 'cross-origin-opener-policy', operation: 'remove' },
+                  { header: 'cross-origin-resource-policy', operation: 'remove' }
                 ]
               },
               condition: {
+                urlFilter: '*',
                 tabIds,
                 resourceTypes: ['sub_frame']
               }
@@ -577,6 +588,12 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
 
       sendResponse({ ok: true, easelId });
+      return;
+    }
+
+    if (msg.type === 'ARC_SYNC_LIVE_RULES') {
+      await syncLiveCaptureRules(sender?.tab?.id ?? null);
+      sendResponse({ ok: true });
       return;
     }
 

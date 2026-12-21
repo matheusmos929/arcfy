@@ -87,7 +87,7 @@
 ### 1. Mozilla Firefox *(Recommended, Optimal Experience)*
 
 #### Permanent 1-Click Install *(Signed by Mozilla, with Automatic Updates)*
-1. Download **[arcfy-1.1.2.xpi](https://github.com/matheusmos929/arcfy/raw/main/arcfy-1.1.2.xpi)** (or drag-and-drop `arcfy-1.1.2.xpi` from this repo straight into Firefox).
+1. Download **[arcfy-1.1.3.xpi](https://github.com/matheusmos929/arcfy/raw/main/arcfy-1.1.3.xpi)** (or drag-and-drop `arcfy-1.1.3.xpi` from this repo straight into Firefox).
 2. Click **Add** when Firefox prompts to install **Arcfy**. It stays installed permanently across restarts and updates automatically via Firefox!
 3. *(Optional, for the full frameless look)* Install **[firefox/userChrome.css](https://github.com/matheusmos929/arcfy/raw/main/firefox/userChrome.css)**:
    - **macOS (Recommended, No Terminal Needed):**

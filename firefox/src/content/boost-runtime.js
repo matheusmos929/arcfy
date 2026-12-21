@@ -52,7 +52,7 @@
       const bg = c.bg || '#141522';
       const text = c.text || '#f4f4f8';
       const accent = c.accent || '#818cf8';
-      const isDark = typeof c.padY === 'number' ? Boolean(c.invert) || c.padY > 0.52 : true;
+      const isDark = Boolean(c.invert);
       const surface = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.045)';
       const border = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 0, 0, 0.14)';
       rules.push(`
@@ -87,13 +87,13 @@
     }
 
     const filters = [];
-    if (c.invert) filters.push('invert(1) hue-rotate(180deg)');
+    if (c.invert && !c.enabled) filters.push('invert(1) hue-rotate(180deg)');
     if (typeof c.brightness === 'number' && c.brightness !== 100) filters.push(`brightness(${c.brightness}%)`);
     if (typeof c.contrast === 'number' && c.contrast !== 100) filters.push(`contrast(${c.contrast}%)`);
     if (typeof c.saturate === 'number' && c.saturate !== 100) filters.push(`saturate(${c.saturate}%)`);
     if (filters.length > 0) {
       rules.push(`html { filter: ${filters.join(' ')} !important; }`);
-      if (c.invert) {
+      if (c.invert && !c.enabled) {
         rules.push(
           `img, video, picture, canvas, iframe, [style*="background-image"] { filter: invert(1) hue-rotate(180deg) !important; }`
         );

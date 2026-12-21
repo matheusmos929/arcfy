@@ -10,13 +10,27 @@
   <div id="split-root" class="split-root">
     <section class="split-pane" data-pane="left">
       <header class="pane-bar">
+        <button type="button" class="pane-btn" data-action="reload" title="Reload pane">↻</button>
         <form class="pane-url-form" data-pane="left">
+          <button type="button" class="pane-copy-btn" data-action="copy" title="Copy URL">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+          </button>
           <input type="text" class="pane-url-input" placeholder="Enter URL or search..." autocomplete="off" spellcheck="false" />
         </form>
         <div class="pane-actions">
-          <button type="button" class="pane-btn" data-action="reload" title="Reload pane">↻</button>
+          <button type="button" class="pane-btn pane-controls-btn" data-action="controls" title="Site Controls">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+              <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+              <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/>
+              <line x1="17" y1="16" x2="23" y2="16"/>
+            </svg>
+          </button>
           <button type="button" class="pane-btn" data-action="swap" title="Swap left & right panes">⇄</button>
-          <button type="button" class="pane-btn" data-action="popout" title="Open in full tab">↗</button>
           <button type="button" class="pane-btn" data-action="close" title="Close this pane">×</button>
         </div>
       </header>
@@ -29,12 +43,26 @@
 
     <section class="split-pane" data-pane="right">
       <header class="pane-bar">
+        <button type="button" class="pane-btn" data-action="reload" title="Reload pane">↻</button>
         <form class="pane-url-form" data-pane="right">
+          <button type="button" class="pane-copy-btn" data-action="copy" title="Copy URL">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+          </button>
           <input type="text" class="pane-url-input" placeholder="Enter URL or search..." autocomplete="off" spellcheck="false" />
         </form>
         <div class="pane-actions">
-          <button type="button" class="pane-btn" data-action="reload" title="Reload pane">↻</button>
-          <button type="button" class="pane-btn" data-action="popout" title="Open in full tab">↗</button>
+          <button type="button" class="pane-btn pane-controls-btn" data-action="controls" title="Site Controls">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+              <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+              <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/>
+              <line x1="17" y1="16" x2="23" y2="16"/>
+            </svg>
+          </button>
           <button type="button" class="pane-btn" data-action="close" title="Close this pane">×</button>
         </div>
       </header>
@@ -44,6 +72,55 @@
     </section>
   </div>
 
+  <!-- Arc-style Site Controls Popover -->
+  <div id="site-popover" class="site-popover hidden" role="dialog" aria-label="Site Controls">
+    <div class="popover-quick-row">
+      <button type="button" class="quick-tile" data-pop="copy" title="Copy URL">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+          <polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+        </svg>
+      </button>
+      <button type="button" class="quick-tile" data-pop="boost" title="Open &amp; Boost this Site">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 4.6L19 9.5l-4.2 3.1 1.3 5-4.1-2.8-4.1 2.8 1.3-5L5 9.5l5.1-1.9L12 3z"/>
+        </svg>
+      </button>
+      <button type="button" class="quick-tile" data-pop="capture" title="Capture Screen">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+      </button>
+      <button type="button" class="quick-tile" data-pop="popout" title="Open in Full Tab">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="popover-section-label">Split View</div>
+    <button type="button" class="popover-row" data-pop="swap">
+      <span class="popover-icon">⇄</span>
+      <span class="popover-text">Swap Left &amp; Right</span>
+    </button>
+    <button type="button" class="popover-row" data-pop="reset">
+      <span class="popover-icon">◫</span>
+      <span class="popover-text">Reset 50 / 50 Split</span>
+    </button>
+    <button type="button" class="popover-row" data-pop="reload">
+      <span class="popover-icon">↻</span>
+      <span class="popover-text">Reload Pane</span>
+    </button>
+
+    <div class="popover-footer">
+      <span id="popover-security" class="popover-security">🔒 Secure</span>
+      <span id="popover-host" class="popover-host"></span>
+    </div>
+  </div>
+
+  <div id="split-toast" class="split-toast hidden"></div>
   <script type="module" src="split.js"></script>
 </body>
 </html>

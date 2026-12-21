@@ -3,10 +3,23 @@ const root = document.getElementById('split-root');
 const divider = document.getElementById('split-divider');
 const leftPane = root.querySelector('[data-pane="left"]');
 const rightPane = root.querySelector('[data-pane="right"]');
+const popover = document.getElementById('site-popover');
+const popoverSecurity = document.getElementById('popover-security');
+const popoverHost = document.getElementById('popover-host');
+const toastEl = document.getElementById('split-toast');
 
 const params = new URLSearchParams(location.search);
 let leftUrl = normalizeInputUrl(params.get('left') || 'https://en.wikipedia.org');
 let rightUrl = normalizeInputUrl(params.get('right') || 'https://www.google.com');
+let activePopoverSide = null;
+let toastTimer = null;
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 1800);
+}
 
 function normalizeInputUrl(raw) {
   const trimmed = String(raw || '').trim();
@@ -46,6 +59,76 @@ function setPaneUrl(side, url) {
   updateAddressAndTitle();
 }
 
+function closePopover() {
+  popover.classList.add('hidden');
+  activePopoverSide = null;
+  root.querySelectorAll('.pane-controls-btn').forEach((b) => b.classList.remove('open'));
+}
+
+function openPopover(side, anchorBtn) {
+  if (activePopoverSide === side && !popover.classList.contains('hidden')) {
+    closePopover();
+    return;
+  }
+  closePopover();
+  activePopoverSide = side;
+  anchorBtn.classList.add('open');
+  const url = side === 'left' ? leftUrl : rightUrl;
+  popoverSecurity.textContent = url.startsWith('https://') ? '🔒 Secure' : '⚠ Not Secure';
+  popoverHost.textContent = hostLabel(url);
+
+  popover.classList.remove('hidden');
+  const btnRect = anchorBtn.getBoundingClientRect();
+  const popRect = popover.getBoundingClientRect();
+  const left = Math.max(8, Math.min(window.innerWidth - popRect.width - 8, btnRect.left + btnRect.width / 2 - popRect.width / 2));
+  popover.style.left = `${left}px`;
+  popover.style.top = `${btnRect.bottom + 6}px`;
+}
+
+document.addEventListener('click', (e) => {
+  if (!popover.contains(e.target) && !e.target.closest('.pane-controls-btn')) {
+    closePopover();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePopover();
+});
+
+popover.querySelectorAll('[data-pop]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const action = btn.dataset.pop;
+    const side = activePopoverSide || 'left';
+    const curUrl = side === 'left' ? leftUrl : rightUrl;
+    const pane = side === 'left' ? leftPane : rightPane;
+    closePopover();
+
+    if (action === 'copy') {
+      await navigator.clipboard.writeText(curUrl).catch(() => {});
+      showToast('URL copied');
+    } else if (action === 'boost') {
+      await api.tabs.create({ url: curUrl });
+      setTimeout(() => {
+        api.runtime.sendMessage({ type: 'ARC_OPEN_BOOSTS' }).catch(() => {});
+      }, 700);
+    } else if (action === 'capture') {
+      api.runtime.sendMessage({ type: 'ARC_TRIGGER_CAPTURE' }).catch(() => {});
+    } else if (action === 'popout') {
+      api.tabs.create({ url: curUrl });
+    } else if (action === 'swap') {
+      const a = leftUrl;
+      const b = rightUrl;
+      setPaneUrl('left', b);
+      setPaneUrl('right', a);
+    } else if (action === 'reset') {
+      leftPane.style.flex = '1 1 50%';
+      rightPane.style.flex = '1 1 50%';
+    } else if (action === 'reload') {
+      pane.querySelector('.pane-frame').src = curUrl;
+    }
+  });
+});
+
 function bindPane(side, pane) {
   const form = pane.querySelector('.pane-url-form');
   const input = pane.querySelector('.pane-url-input');
@@ -57,20 +140,24 @@ function bindPane(side, pane) {
     setPaneUrl(side, input.value);
   });
 
-  pane.querySelectorAll('.pane-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
+  pane.querySelectorAll('[data-action]').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
       const action = btn.dataset.action;
       const curUrl = side === 'left' ? leftUrl : rightUrl;
       const otherUrl = side === 'left' ? rightUrl : leftUrl;
-      if (action === 'reload') {
+      if (action === 'copy') {
+        await navigator.clipboard.writeText(curUrl).catch(() => {});
+        showToast('URL copied');
+      } else if (action === 'controls') {
+        openPopover(side, btn);
+      } else if (action === 'reload') {
         frame.src = curUrl;
       } else if (action === 'swap') {
         const a = leftUrl;
         const b = rightUrl;
         setPaneUrl('left', b);
         setPaneUrl('right', a);
-      } else if (action === 'popout') {
-        api.tabs.create({ url: curUrl });
       } else if (action === 'close') {
         location.href = otherUrl;
       }
@@ -82,6 +169,7 @@ function bindPane(side, pane) {
 let dragging = false;
 divider.addEventListener('mousedown', (e) => {
   e.preventDefault();
+  closePopover();
   dragging = true;
   root.classList.add('resizing');
 });

@@ -164,13 +164,13 @@ if (api.webRequest?.onHeadersReceived) {
     /^(x-frame-options|frame-options|content-security-policy|content-security-policy-report-only|x-content-security-policy|x-webkit-csp|cross-origin-embedder-policy|cross-origin-opener-policy|cross-origin-resource-policy)$/i;
   const easelPrefix = api.runtime.getURL('src/easel/easel.html');
   const splitPrefix = api.runtime.getURL('src/split/split.html');
+  const isArcfyUrl = (u) => Boolean(u && (u.startsWith(easelPrefix) || u.startsWith(splitPrefix)));
   api.webRequest.onHeadersReceived.addListener(
     (details) => {
       const fromArcfyPage =
-        details.documentUrl?.startsWith(easelPrefix) ||
-        details.documentUrl?.startsWith(splitPrefix) ||
-        details.originUrl?.startsWith(easelPrefix) ||
-        details.originUrl?.startsWith(splitPrefix);
+        isArcfyUrl(details.documentUrl) ||
+        isArcfyUrl(details.originUrl) ||
+        (Array.isArray(details.frameAncestors) && details.frameAncestors.some((a) => isArcfyUrl(a.url)));
       if (fromArcfyPage && typeof details.tabId === 'number') {
         liveFrameTabIds.add(details.tabId);
       }
@@ -189,13 +189,17 @@ async function syncLiveCaptureRules(extraTabId = null) {
   try {
     const easelPrefix = api.runtime.getURL('src/easel/easel.html');
     const splitPrefix = api.runtime.getURL('src/split/split.html');
-    const [easelTabs, splitTabs] = await Promise.all([
-      api.tabs.query({ url: `${easelPrefix}*` }),
-      api.tabs.query({ url: `${splitPrefix}*` })
-    ]);
+    // Firefox rejects moz-extension:// match patterns in tabs.query({ url }), so query all tabs and filter in JS
+    const allTabs = await api.tabs.query({});
     liveFrameTabIds.clear();
-    for (const t of [...easelTabs, ...splitTabs]) {
-      if (typeof t.id === 'number') liveFrameTabIds.add(t.id);
+    for (const t of allTabs) {
+      if (
+        typeof t.id === 'number' &&
+        t.url &&
+        (t.url.startsWith(easelPrefix) || t.url.startsWith(splitPrefix))
+      ) {
+        liveFrameTabIds.add(t.id);
+      }
     }
     if (typeof extraTabId === 'number') liveFrameTabIds.add(extraTabId);
     const tabIds = [...liveFrameTabIds];

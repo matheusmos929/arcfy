@@ -157,5 +157,21 @@
     }
   });
 
+  // Arc Peek: Shift+Click any link to open it in a Little Arc popup window
+  window.addEventListener(
+    'click',
+    (e) => {
+      if (!e.shiftKey || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey) return;
+      const anchor = e.target?.closest?.('a[href]');
+      if (!anchor) return;
+      const href = anchor.href;
+      if (!href || !/^https?:\/\//i.test(href)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      api.runtime.sendMessage({ type: 'ARC_OPEN_PEEK', url: href }).catch(() => {});
+    },
+    true
+  );
+
   loadAndApply();
 })();

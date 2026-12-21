@@ -323,6 +323,22 @@ function isFavoriteTab(tab, favs) {
 
 let activeCtxMenu = null;
 let lastCtxMenuAt = 0;
+const selectedTodayIds = new Set();
+let lastSelectedTodayId = null;
+
+function getDraggedTodayIds() {
+  if (!dragPayload || dragPayload.source !== 'today') return [];
+  if (Array.isArray(dragPayload.tabIds) && dragPayload.tabIds.length > 0) {
+    return dragPayload.tabIds;
+  }
+  return typeof dragPayload.tabId === 'number' ? [dragPayload.tabId] : [];
+}
+
+function clearTodaySelection() {
+  if (selectedTodayIds.size > 0) {
+    selectedTodayIds.clear();
+  }
+}
 
 function closeContextMenu() {
   if (activeCtxMenu) {
@@ -337,7 +353,13 @@ function isNonPrimaryOrCtxClick(e) {
 
 document.addEventListener('click', closeContextMenu);
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeContextMenu();
+  if (e.key === 'Escape') {
+    closeContextMenu();
+    if (selectedTodayIds.size > 0) {
+      clearTodaySelection();
+      renderSpaceContent();
+    }
+  }
 });
 window.addEventListener('blur', closeContextMenu);
 
@@ -803,26 +825,31 @@ function renderFavorites() {
     if (!dragPayload) return;
     const spaceFavs = getSpaceFavorites();
     if (dragPayload.source === 'today') {
-      const tab = liveTabs.find((t) => t.id === dragPayload.tabId);
-      if (!tab?.url || /^(chrome|edge|about):/i.test(tab.url)) return;
-      if (isFavoriteTab(tab, spaceFavs)) {
-        showToast('Already in Space Favorites');
+      const ids = getDraggedTodayIds();
+      let added = 0;
+      for (const tid of ids) {
+        if (spaceFavs.length >= 20) break;
+        const tab = liveTabs.find((t) => t.id === tid);
+        if (!tab?.url || /^(chrome|edge|about):/i.test(tab.url)) continue;
+        if (isFavoriteTab(tab, spaceFavs)) continue;
+        spaceFavs.push({
+          id: uid('fav'),
+          title: getTabOverride(tab.id)?.title || tab.title || tab.url,
+          url: tab.url,
+          favicon: tab.favIconUrl || '',
+          customIcon: getTabOverride(tab.id)?.customIcon || '',
+          tabId: tab.id
+        });
+        added++;
+      }
+      clearTodaySelection();
+      if (added === 0) {
+        showToast(spaceFavs.length >= 20 ? 'Favorites is full (max 20)' : 'Already in Space Favorites');
         return;
       }
-      if (spaceFavs.length >= 20) {
-        showToast('Favorites is full (max 20)');
-        return;
-      }
-      spaceFavs.push({
-        id: uid('fav'),
-        title: tab.title || tab.url,
-        url: tab.url,
-        favicon: tab.favIconUrl || '',
-        tabId: tab.id
-      });
       await saveState(state);
       renderSpaceContent();
-      showToast('Moved to Space Favorites');
+      showToast(added === 1 ? 'Moved to Space Favorites' : `Moved ${added} tabs to Space Favorites`);
     } else if (dragPayload.source === 'pinned') {
       const space = getActiveSpace();
       const item = findInTree(space.pinned, dragPayload.itemId)?.item;
@@ -1295,23 +1322,31 @@ function buildPinnedItemRow(space, item, parentList) {
     const after = e.clientY > r.top + r.height / 2;
     clearDropIndicators();
 
-    let moved = null;
+    let movedItems = [];
     if (dragPayload.source === 'today') {
-      moved = makePinnedItemFromTodayTab(dragPayload.tabId);
-      if (!moved) return;
+      movedItems = getDraggedTodayIds().map((tid) => makePinnedItemFromTodayTab(tid)).filter(Boolean);
+      clearTodaySelection();
+      if (movedItems.length === 0) return;
     } else {
       const dragged = findInTree(space.pinned, dragPayload.itemId)?.item;
       if (dragged?.type === 'folder' && isDescendant(dragged, item.id)) return;
-      moved = removePinnedItem(space, dragPayload.itemId);
+      const moved = removePinnedItem(space, dragPayload.itemId);
       if (!moved) return;
+      movedItems = [moved];
     }
 
     const targetIdx = parentList.findIndex((p) => p.id === item.id);
     const insertAt = targetIdx === -1 ? parentList.length : after ? targetIdx + 1 : targetIdx;
-    parentList.splice(insertAt, 0, moved);
+    parentList.splice(insertAt, 0, ...movedItems);
     await saveState(state);
     renderSpaceContent();
-    if (dragPayload.source === 'today') showToast(parentList === space.pinned ? 'Pinned to Space' : 'Pinned to Folder');
+    if (dragPayload.source === 'today') {
+      showToast(
+        movedItems.length === 1
+          ? (parentList === space.pinned ? 'Pinned to Space' : 'Pinned to Folder')
+          : `Pinned ${movedItems.length} tabs`
+      );
+    }
   });
 
   const icon = document.createElement('span');
@@ -1450,27 +1485,33 @@ function buildFolderGroup(space, folder, parentList) {
     const dropAfter = row.classList.contains('drop-after');
     clearDropIndicators();
 
-    let moved = null;
+    let movedItems = [];
     if (dragPayload.source === 'today') {
-      moved = makePinnedItemFromTodayTab(dragPayload.tabId);
-      if (!moved) return;
+      movedItems = getDraggedTodayIds().map((tid) => makePinnedItemFromTodayTab(tid)).filter(Boolean);
+      clearTodaySelection();
+      if (movedItems.length === 0) return;
     } else {
       const dragged = findInTree(space.pinned, dragPayload.itemId)?.item;
       if (dragged?.type === 'folder' && isDescendant(dragged, folder.id)) return;
-      moved = removePinnedItem(space, dragPayload.itemId);
+      const moved = removePinnedItem(space, dragPayload.itemId);
       if (!moved) return;
+      movedItems = [moved];
     }
 
     if (dropInto) {
-      folder.items.push(moved);
+      folder.items.push(...movedItems);
       folder.collapsed = false;
       await saveState(state);
       renderSpaceContent();
-      showToast(`Moved into "${folder.title}"`);
+      showToast(
+        movedItems.length === 1
+          ? `Moved into "${folder.title}"`
+          : `Moved ${movedItems.length} tabs into "${folder.title}"`
+      );
     } else {
       const targetIdx = parentList.findIndex((p) => p.id === folder.id);
       const insertAt = targetIdx === -1 ? parentList.length : dropAfter ? targetIdx + 1 : targetIdx;
-      parentList.splice(insertAt, 0, moved);
+      parentList.splice(insertAt, 0, ...movedItems);
       await saveState(state);
       renderSpaceContent();
     }
@@ -1485,6 +1526,61 @@ function buildFolderGroup(space, folder, parentList) {
   title.className = 'tab-title';
   title.textContent = folder.title || 'Folder';
   row.appendChild(title);
+
+  row.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const childTabs = collectPinnedItems(folder.items).filter((it) => it.type === 'tab' && it.url);
+    openArcContextMenu(e.clientX, e.clientY, [
+      {
+        label: 'Rename Folder...',
+        action: async () => {
+          const next = window.prompt('Folder name:', folder.title || 'Folder');
+          if (!next?.trim()) return;
+          folder.title = next.trim();
+          await saveState(state);
+          renderSpaceContent();
+        }
+      },
+      {
+        label: 'New Subfolder...',
+        action: async () => {
+          const name = window.prompt('Subfolder name:', 'Subfolder');
+          if (!name?.trim()) return;
+          folder.items.unshift({
+            id: uid('fld'),
+            type: 'folder',
+            title: name.trim(),
+            collapsed: false,
+            items: []
+          });
+          folder.collapsed = false;
+          await saveState(state);
+          renderSpaceContent();
+        }
+      },
+      {
+        label: `Open All Tabs (${childTabs.length})`,
+        disabled: childTabs.length === 0,
+        action: async () => {
+          for (const ct of childTabs) {
+            await createSpaceTab(ct.url);
+          }
+        }
+      },
+      { sep: true },
+      {
+        label: 'Delete Folder',
+        danger: true,
+        action: async () => {
+          removePinnedItem(space, folder.id);
+          await saveState(state);
+          renderSpaceContent();
+          showToast(`Deleted "${folder.title || 'Folder'}"`);
+        }
+      }
+    ]);
+  });
 
   const actions = document.createElement('div');
   actions.className = 'row-actions';
@@ -1634,12 +1730,13 @@ function renderSpaceContent() {
     clearDropIndicators();
     if (!dragPayload) return;
     if (dragPayload.source === 'today') {
-      const moved = makePinnedItemFromTodayTab(dragPayload.tabId);
-      if (!moved) return;
-      space.pinned.push(moved);
+      const movedItems = getDraggedTodayIds().map((tid) => makePinnedItemFromTodayTab(tid)).filter(Boolean);
+      clearTodaySelection();
+      if (movedItems.length === 0) return;
+      space.pinned.push(...movedItems);
       await saveState(state);
       renderSpaceContent();
-      showToast('Pinned to Space');
+      showToast(movedItems.length === 1 ? 'Pinned to Space' : `Pinned ${movedItems.length} tabs to Space`);
     } else if (dragPayload.source === 'pinned') {
       const moved = removePinnedItem(space, dragPayload.itemId);
       if (!moved) return;
@@ -1765,19 +1862,121 @@ function renderSpaceContent() {
     }
 
     const override = getTabOverride(tab.id);
+    const isSelected = selectedTodayIds.has(tab.id);
     const row = document.createElement('div');
-    row.className = `tab-row${tab.id === activeTabId ? ' active' : ''}`;
+    row.className = `tab-row${tab.id === activeTabId ? ' active' : ''}${isSelected ? ' selected' : ''}`;
     row.draggable = true;
 
     row.addEventListener('contextmenu', (e) => {
+      if (selectedTodayIds.has(tab.id) && selectedTodayIds.size > 1) {
+        e.preventDefault();
+        e.stopPropagation();
+        const selTabs = spaceTabs.filter((t) => selectedTodayIds.has(t.id));
+        const otherSpaces = state.spaces.filter((s) => s.id !== space.id);
+        openArcContextMenu(e.clientX, e.clientY, [
+          {
+            label: `Move ${selTabs.length} Tabs to`,
+            submenu: [
+              {
+                label: '★ Favorites',
+                action: async () => {
+                  const spaceFavs = getSpaceFavorites(space);
+                  let count = 0;
+                  for (const st of selTabs) {
+                    if (spaceFavs.length >= 20) break;
+                    if (!st.url || /^(chrome|edge|about):/i.test(st.url) || isFavoriteTab(st, spaceFavs)) continue;
+                    spaceFavs.push({ id: uid('fav'), title: getTabOverride(st.id)?.title || st.title || st.url, url: st.url, favicon: st.favIconUrl || '', tabId: st.id });
+                    count++;
+                  }
+                  clearTodaySelection();
+                  await saveState(state);
+                  renderSpaceContent();
+                  showToast(`Moved ${count} tabs to Favorites`);
+                }
+              },
+              {
+                label: '↑ Pinned in this Space',
+                action: async () => {
+                  const items = selTabs.map((st) => makePinnedItemFromTodayTab(st.id)).filter(Boolean);
+                  space.pinned.push(...items);
+                  clearTodaySelection();
+                  await saveState(state);
+                  renderSpaceContent();
+                  showToast(`Pinned ${items.length} tabs`);
+                }
+              },
+              ...otherSpaces.map((target) => ({
+                label: `${target.icon || '✦'} ${target.name}`,
+                action: async () => {
+                  const idsToClose = [];
+                  for (const st of selTabs) {
+                    if (!st.url) continue;
+                    const opts = { url: st.url, active: false };
+                    if (target.cookieStoreId) opts.cookieStoreId = target.cookieStoreId;
+                    const created = await chrome.tabs.create(opts);
+                    if (created?.id) target.tabIds.push(created.id);
+                    idsToClose.push(st.id);
+                  }
+                  space.tabIds = space.tabIds.filter((id) => !idsToClose.includes(id));
+                  clearTodaySelection();
+                  await saveState(state);
+                  if (idsToClose.length) await chrome.tabs.remove(idsToClose);
+                  renderSpaceContent();
+                  showToast(`Moved ${idsToClose.length} tabs to ${target.name}`);
+                }
+              }))
+            ]
+          },
+          { sep: true },
+          {
+            label: `Archive ${selTabs.length} Tabs`,
+            action: async () => {
+              if (!Array.isArray(state.archivedTabs)) state.archivedTabs = [];
+              const ids = selTabs.map((t) => t.id);
+              for (const st of selTabs) {
+                if (st.url) state.archivedTabs.unshift({ title: getTabOverride(st.id)?.title || st.title || st.url, url: st.url, archivedAt: Date.now() });
+              }
+              state.archivedTabs = state.archivedTabs.slice(0, 100);
+              space.tabIds = space.tabIds.filter((id) => !ids.includes(id));
+              clearTodaySelection();
+              await saveState(state);
+              await chrome.tabs.remove(ids);
+              showToast(`Archived ${ids.length} tabs`);
+            }
+          },
+          {
+            label: `Close ${selTabs.length} Tabs`,
+            danger: true,
+            action: async () => {
+              const ids = selTabs.map((t) => t.id);
+              space.tabIds = space.tabIds.filter((id) => !ids.includes(id));
+              clearTodaySelection();
+              await saveState(state);
+              await chrome.tabs.remove(ids);
+            }
+          },
+          { sep: true },
+          {
+            label: 'Clear Selection',
+            action: () => {
+              clearTodaySelection();
+              renderSpaceContent();
+            }
+          }
+        ]);
+        return;
+      }
       openTodayTabContextMenu(e, tab, space, spaceTabs, tabIdx);
     });
 
     row.addEventListener('dragstart', (e) => {
-      dragPayload = { source: 'today', tabId: tab.id };
+      const tabIds = selectedTodayIds.has(tab.id) && selectedTodayIds.size > 1
+        ? spaceTabs.filter((t) => selectedTodayIds.has(t.id)).map((t) => t.id)
+        : [tab.id];
+      dragPayload = { source: 'today', tabId: tab.id, tabIds };
       row.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', String(tab.id));
+      e.dataTransfer.setData('text/plain', tabIds.join(','));
     });
     row.addEventListener('dragend', () => {
       dragPayload = null;
@@ -1785,7 +1984,7 @@ function renderSpaceContent() {
       clearDropIndicators();
     });
     row.addEventListener('dragover', (e) => {
-      if (dragPayload?.source === 'today' && dragPayload.tabId !== tab.id) {
+      if (dragPayload?.source === 'today' && !getDraggedTodayIds().includes(tab.id)) {
         e.preventDefault();
         clearDropIndicators();
         const r = row.getBoundingClientRect();
@@ -1794,18 +1993,17 @@ function renderSpaceContent() {
       }
     });
     row.addEventListener('drop', async (e) => {
-      if (dragPayload?.source === 'today' && dragPayload.tabId !== tab.id) {
+      const draggedIds = getDraggedTodayIds();
+      if (dragPayload?.source === 'today' && draggedIds.length > 0 && !draggedIds.includes(tab.id)) {
         e.preventDefault();
         const r = row.getBoundingClientRect();
         const after = e.clientY > r.top + r.height / 2;
         clearDropIndicators();
 
-        const fromIdx = space.tabIds.indexOf(dragPayload.tabId);
-        if (fromIdx === -1) return;
-        space.tabIds.splice(fromIdx, 1);
+        space.tabIds = space.tabIds.filter((id) => !draggedIds.includes(id));
         const toIdx = space.tabIds.indexOf(tab.id);
         const insertAt = toIdx === -1 ? space.tabIds.length : after ? toIdx + 1 : toIdx;
-        space.tabIds.splice(insertAt, 0, dragPayload.tabId);
+        space.tabIds.splice(insertAt, 0, ...draggedIds);
         await saveState(state);
         renderSpaceContent();
       }
@@ -1878,7 +2076,35 @@ function renderSpaceContent() {
     row.appendChild(actions);
 
     row.addEventListener('click', (e) => {
-      if (isNonPrimaryOrCtxClick(e)) return;
+      if (e.button !== 0 || Date.now() - lastCtxMenuAt < 300) return;
+      const isMac = navigator.platform.toUpperCase().includes('MAC');
+      const isMod = isMac ? e.metaKey : e.ctrlKey;
+      if (e.shiftKey) {
+        e.preventDefault();
+        const anchorId = lastSelectedTodayId ?? activeTabId;
+        const anchorIdx = spaceTabs.findIndex((t) => t.id === anchorId);
+        const curIdx = tabIdx;
+        if (anchorIdx !== -1) {
+          const [start, end] = anchorIdx < curIdx ? [anchorIdx, curIdx] : [curIdx, anchorIdx];
+          if (!isMod) selectedTodayIds.clear();
+          for (let i = start; i <= end; i++) selectedTodayIds.add(spaceTabs[i].id);
+        } else {
+          selectedTodayIds.add(tab.id);
+        }
+        renderSpaceContent();
+        return;
+      }
+      if (isMod) {
+        e.preventDefault();
+        if (selectedTodayIds.has(tab.id)) selectedTodayIds.delete(tab.id);
+        else selectedTodayIds.add(tab.id);
+        lastSelectedTodayId = tab.id;
+        renderSpaceContent();
+        return;
+      }
+      if (e.ctrlKey) return;
+      clearTodaySelection();
+      lastSelectedTodayId = tab.id;
       chrome.tabs.update(tab.id, { active: true });
     });
 
@@ -2570,6 +2796,231 @@ spaceCollapseBtn?.addEventListener('dragover', (e) => {
       space.pinnedCollapsed = false;
       renderSpaceContent();
     }
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Archived Tabs Drawer
+// ---------------------------------------------------------------------------
+const archiveModal = document.getElementById('archive-modal');
+const archiveSearch = document.getElementById('archive-search');
+const archiveList = document.getElementById('archive-list');
+
+function renderArchiveList(filter = '') {
+  if (!archiveList) return;
+  archiveList.innerHTML = '';
+  const q = filter.trim().toLowerCase();
+  const items = (state?.archivedTabs || []).filter(
+    (it) => !q || (it.title || '').toLowerCase().includes(q) || (it.url || '').toLowerCase().includes(q)
+  );
+  if (items.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-hint';
+    empty.textContent = q ? 'No matching archived tabs' : 'No archived tabs yet';
+    archiveList.appendChild(empty);
+    return;
+  }
+  for (const item of items) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'archive-item';
+    btn.title = item.url || '';
+    const t = document.createElement('span');
+    t.className = 'archive-item-title';
+    t.textContent = item.title || item.url;
+    btn.appendChild(t);
+
+    const badge = document.createElement('span');
+    badge.className = 'cmdbar-item-badge';
+    badge.textContent = 'Restore';
+    btn.appendChild(badge);
+
+    btn.addEventListener('click', async () => {
+      if (item.url) await createSpaceTab(item.url);
+      state.archivedTabs = (state.archivedTabs || []).filter((x) => x !== item);
+      await saveState(state);
+      archiveModal?.classList.add('hidden');
+      showToast('Restored tab');
+    });
+    archiveList.appendChild(btn);
+  }
+}
+
+document.getElementById('btn-archive-drawer')?.addEventListener('click', () => {
+  if (!archiveModal) return;
+  archiveSearch.value = '';
+  renderArchiveList('');
+  archiveModal.classList.remove('hidden');
+  archiveSearch.focus();
+});
+archiveSearch?.addEventListener('input', () => renderArchiveList(archiveSearch.value));
+document.getElementById('btn-archive-close')?.addEventListener('click', () => archiveModal?.classList.add('hidden'));
+document.getElementById('btn-archive-clear')?.addEventListener('click', async () => {
+  state.archivedTabs = [];
+  await saveState(state);
+  renderArchiveList('');
+  showToast('Cleared archived tabs');
+});
+archiveModal?.addEventListener('click', (e) => {
+  if (e.target === archiveModal) archiveModal.classList.add('hidden');
+});
+
+// ---------------------------------------------------------------------------
+// Spotlight Command Bar (Cmd/Ctrl + K)
+// ---------------------------------------------------------------------------
+const cmdbarModal = document.getElementById('cmdbar-modal');
+const cmdbarInput = document.getElementById('cmdbar-input');
+const cmdbarList = document.getElementById('cmdbar-list');
+let cmdbarItems = [];
+let cmdbarActiveIdx = 0;
+
+function buildCommandBarEntries(query) {
+  const q = query.trim().toLowerCase();
+  const entries = [];
+  const space = getActiveSpace();
+
+  // Actions
+  const actions = [
+    { label: 'New Easel', badge: 'Action', run: () => document.getElementById('btn-new-easel')?.click() },
+    { label: 'Boost this Site', badge: 'Action', run: () => chrome.runtime.sendMessage({ type: 'ARC_OPEN_BOOSTS' }).catch(() => {}) },
+    { label: 'Capture Page', badge: 'Action', run: () => chrome.runtime.sendMessage({ type: 'ARC_TRIGGER_CAPTURE' }).catch(() => {}) },
+    { label: 'Clear Today Tabs', badge: 'Action', run: () => document.getElementById('btn-clear-today')?.click() },
+    { label: 'Open Archived Tabs', badge: 'Action', run: () => document.getElementById('btn-archive-drawer')?.click() },
+    { label: 'Arc Frame Setup & Updates', badge: 'Action', run: () => document.getElementById('btn-open-setup')?.click() }
+  ];
+  for (const a of actions) {
+    if (!q || a.label.toLowerCase().includes(q)) entries.push(a);
+  }
+
+  // Spaces
+  for (const s of state?.spaces || []) {
+    const lbl = `${s.icon || '✦'} Switch to ${s.name}`;
+    if (!q || lbl.toLowerCase().includes(q)) {
+      entries.push({
+        label: lbl,
+        badge: 'Space',
+        run: async () => {
+          state.activeSpaceId = s.id;
+          await saveState(state);
+          await chrome.runtime.sendMessage({ type: 'ARC_SWITCH_SPACE', spaceId: s.id }).catch(() => {});
+          renderSpaceContent();
+        }
+      });
+    }
+  }
+
+  // Open Tabs
+  for (const t of liveTabs) {
+    const lbl = getTabOverride(t.id)?.title || t.title || t.url || 'Tab';
+    if (!q || lbl.toLowerCase().includes(q) || (t.url || '').toLowerCase().includes(q)) {
+      entries.push({
+        label: lbl,
+        badge: 'Tab',
+        run: () => chrome.tabs.update(t.id, { active: true })
+      });
+    }
+  }
+
+  // Pinned & Easels in active Space
+  if (space) {
+    for (const p of collectPinnedItems(space.pinned)) {
+      const lbl = p.type === 'easel' ? state.easels?.[p.easelId]?.title || p.title || 'Easel' : p.title || p.url;
+      if (!q || (lbl || '').toLowerCase().includes(q) || (p.url || '').toLowerCase().includes(q)) {
+        entries.push({
+          label: lbl,
+          badge: p.type === 'easel' ? 'Easel' : 'Pinned',
+          run: () => (p.type === 'easel' ? openEasel(p.easelId) : createSpaceTab(p.url))
+        });
+      }
+    }
+  }
+
+  // Direct URL / Web Search fallback
+  if (q) {
+    entries.push({
+      label: `Search or open "${query.trim()}"`,
+      badge: 'Web',
+      run: () => {
+        const raw = query.trim();
+        const url = /^https?:\/\//i.test(raw)
+          ? raw
+          : /^[\w-]+(\.[\w-]+)+/.test(raw) && !raw.includes(' ')
+            ? `https://${raw}`
+            : `https://www.google.com/search?q=${encodeURIComponent(raw)}`;
+        createSpaceTab(url);
+      }
+    });
+  }
+
+  return entries.slice(0, 14);
+}
+
+function renderCommandBar() {
+  if (!cmdbarList) return;
+  cmdbarItems = buildCommandBarEntries(cmdbarInput.value);
+  cmdbarActiveIdx = Math.min(cmdbarActiveIdx, Math.max(0, cmdbarItems.length - 1));
+  cmdbarList.innerHTML = '';
+  cmdbarItems.forEach((entry, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `cmdbar-item${idx === cmdbarActiveIdx ? ' active' : ''}`;
+    const lbl = document.createElement('span');
+    lbl.className = 'cmdbar-item-title';
+    lbl.textContent = entry.label;
+    btn.appendChild(lbl);
+    const b = document.createElement('span');
+    b.className = 'cmdbar-item-badge';
+    b.textContent = entry.badge;
+    btn.appendChild(b);
+    btn.addEventListener('click', async () => {
+      cmdbarModal.classList.add('hidden');
+      await entry.run?.();
+    });
+    cmdbarList.appendChild(btn);
+  });
+}
+
+function openCommandBar() {
+  if (!cmdbarModal) return;
+  cmdbarInput.value = '';
+  cmdbarActiveIdx = 0;
+  cmdbarModal.classList.remove('hidden');
+  renderCommandBar();
+  cmdbarInput.focus();
+}
+
+cmdbarInput?.addEventListener('input', () => {
+  cmdbarActiveIdx = 0;
+  renderCommandBar();
+});
+cmdbarInput?.addEventListener('keydown', async (e) => {
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    cmdbarActiveIdx = (cmdbarActiveIdx + 1) % Math.max(1, cmdbarItems.length);
+    renderCommandBar();
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    cmdbarActiveIdx = (cmdbarActiveIdx - 1 + Math.max(1, cmdbarItems.length)) % Math.max(1, cmdbarItems.length);
+    renderCommandBar();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    const picked = cmdbarItems[cmdbarActiveIdx];
+    cmdbarModal.classList.add('hidden');
+    if (picked) await picked.run?.();
+  } else if (e.key === 'Escape') {
+    cmdbarModal.classList.add('hidden');
+  }
+});
+cmdbarModal?.addEventListener('click', (e) => {
+  if (e.target === cmdbarModal) cmdbarModal.classList.add('hidden');
+});
+
+document.addEventListener('keydown', (e) => {
+  const isMac = navigator.platform.toUpperCase().includes('MAC');
+  if ((isMac ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (cmdbarModal?.classList.contains('hidden')) openCommandBar();
+    else cmdbarModal?.classList.add('hidden');
   }
 });
 

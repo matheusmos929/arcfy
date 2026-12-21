@@ -139,6 +139,13 @@
 
     <!-- Bottom Space Switcher Dock -->
     <footer class="space-dock">
+      <button id="btn-archive-drawer" class="icon-btn sm" title="Archived Tabs">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="21 8 21 21 3 21 3 8"/>
+          <rect x="1" y="3" width="22" height="5" rx="1"/>
+          <line x1="10" y1="12" x2="14" y2="12"/>
+        </svg>
+      </button>
       <div id="space-dots" class="space-dots"></div>
       <div class="dock-right">
         <button id="btn-open-setup" class="icon-btn sm" title="Arc Frame Setup (userChrome.css)">
@@ -192,6 +199,29 @@
           <button id="btn-modal-save" class="primary-btn" type="button">Save</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Archived Tabs Drawer Modal -->
+  <div id="archive-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Archived Tabs">
+    <div class="modal-card archive-card">
+      <div class="archive-head">
+        <h2>Archived Tabs</h2>
+        <button id="btn-archive-clear" class="subtle-pill" type="button">Clear All</button>
+      </div>
+      <input id="archive-search" class="archive-search" type="text" placeholder="Search archived tabs..." autocomplete="off" />
+      <div id="archive-list" class="archive-list"></div>
+      <div class="modal-actions">
+        <button id="btn-archive-close" class="btn-secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spotlight Command Bar Modal (Cmd/Ctrl + K) -->
+  <div id="cmdbar-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Command Bar">
+    <div class="modal-card cmdbar-card">
+      <input id="cmdbar-input" class="cmdbar-input" type="text" placeholder="Jump to tab, Space, Easel, or run command..." autocomplete="off" />
+      <div id="cmdbar-list" class="cmdbar-list"></div>
     </div>
   </div>
 

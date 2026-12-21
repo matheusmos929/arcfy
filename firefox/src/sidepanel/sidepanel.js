@@ -355,6 +355,9 @@ document.addEventListener('click', closeContextMenu);
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeContextMenu();
+    cmdbarModal?.classList.add('hidden');
+    archiveModal?.classList.add('hidden');
+    spaceModal?.classList.add('hidden');
     if (selectedTodayIds.size > 0) {
       clearTodaySelection();
       renderSpaceContent();
@@ -3130,6 +3133,9 @@ cmdbarInput?.addEventListener('keydown', async (e) => {
   } else if (e.key === 'Escape') {
     cmdbarModal.classList.add('hidden');
   }
+});
+document.getElementById('btn-cmdbar-close')?.addEventListener('click', () => {
+  cmdbarModal?.classList.add('hidden');
 });
 cmdbarModal?.addEventListener('click', (e) => {
   if (e.target === cmdbarModal) cmdbarModal.classList.add('hidden');

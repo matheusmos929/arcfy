@@ -222,10 +222,13 @@
     </div>
   </div>
 
-  <!-- Spotlight Command Bar Modal (Cmd/Ctrl + K) -->
+  <!-- Spotlight Command Bar Modal (Alt+Shift+K) -->
   <div id="cmdbar-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Command Bar">
     <div class="modal-card cmdbar-card">
-      <input id="cmdbar-input" class="cmdbar-input" type="text" placeholder="Jump to tab, Space, Easel, or run command..." autocomplete="off" />
+      <div class="cmdbar-top">
+        <input id="cmdbar-input" class="cmdbar-input" type="text" placeholder="Jump to tab, Space, Easel, or run command..." autocomplete="off" />
+        <button id="btn-cmdbar-close" class="icon-btn sm" type="button" title="Close (Esc)">×</button>
+      </div>
       <div id="cmdbar-list" class="cmdbar-list"></div>
     </div>
   </div>

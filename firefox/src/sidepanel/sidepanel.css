@@ -1089,7 +1089,8 @@ html, body {
   gap: 8px;
 }
 
-.archive-head {
+.archive-head,
+.cmdbar-top {
   display: flex;
   align-items: center;
   justify-content: space-between;

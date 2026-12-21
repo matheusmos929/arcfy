@@ -1601,6 +1601,50 @@ function renderSpaceContent() {
 
   for (let tabIdx = 0; tabIdx < spaceTabs.length; tabIdx++) {
     const tab = spaceTabs[tabIdx];
+    if (tab.url?.includes('src/split/split.html')) {
+      let leftU = '';
+      let rightU = '';
+      try {
+        const sp = new URL(tab.url).searchParams;
+        leftU = sp.get('left') || '';
+        rightU = sp.get('right') || '';
+      } catch {}
+      const pairEl = document.createElement('div');
+      pairEl.className = `split-tab-pair${tab.id === activeTabId ? ' has-active' : ''}`;
+      [leftU, rightU].forEach((u) => {
+        const half = document.createElement('div');
+        half.className = `split-tab-half${tab.id === activeTabId ? ' active' : ''}`;
+        const ic = document.createElement('span');
+        ic.className = 'tab-favicon';
+        if (u) {
+          const img = document.createElement('img');
+          img.src = faviconForUrl(u);
+          ic.appendChild(img);
+        } else {
+          ic.textContent = '◫';
+        }
+        half.appendChild(ic);
+        const tl = document.createElement('span');
+        tl.className = 'tab-title';
+        let label = u || 'Split';
+        try {
+          label = new URL(u).hostname.replace(/^www\./, '');
+        } catch {}
+        tl.textContent = label;
+        half.appendChild(tl);
+        half.addEventListener('click', (e) => {
+          if (isNonPrimaryOrCtxClick(e)) return;
+          chrome.tabs.update(tab.id, { active: true });
+        });
+        half.addEventListener('contextmenu', (e) => {
+          openTodayTabContextMenu(e, tab, space, spaceTabs, tabIdx);
+        });
+        pairEl.appendChild(half);
+      });
+      todayList.appendChild(pairEl);
+      continue;
+    }
+
     const override = getTabOverride(tab.id);
     const row = document.createElement('div');
     row.className = `tab-row${tab.id === activeTabId ? ' active' : ''}`;

@@ -1519,7 +1519,11 @@ function buildFolderGroup(space, folder, parentList) {
 
   const glyph = document.createElement('span');
   glyph.className = 'folder-glyph';
-  glyph.appendChild(createFolderIconSvg(Boolean(folder.collapsed)));
+  if (folder.customIcon) {
+    glyph.textContent = folder.customIcon;
+  } else {
+    glyph.appendChild(createFolderIconSvg(Boolean(folder.collapsed)));
+  }
   row.appendChild(glyph);
 
   const title = document.createElement('span');
@@ -1527,25 +1531,69 @@ function buildFolderGroup(space, folder, parentList) {
   title.textContent = folder.title || 'Folder';
   row.appendChild(title);
 
+  function deepCloneTreeItem(node) {
+    if (node.type === 'folder') {
+      return {
+        ...node,
+        id: uid('fld'),
+        items: (node.items || []).map(deepCloneTreeItem)
+      };
+    }
+    return { ...node, id: uid('pin'), tabId: undefined };
+  }
+
   row.addEventListener('contextmenu', (e) => {
     e.preventDefault();
     e.stopPropagation();
+    const folderName = folder.title || 'Folder';
     const childTabs = collectPinnedItems(folder.items).filter((it) => it.type === 'tab' && it.url);
-    openArcContextMenu(e.clientX, e.clientY, [
-      {
-        label: 'Rename Folder...',
+    const otherSpaces = state.spaces.filter((s) => s.id !== space.id);
+
+    const moveTargets = [
+      ...otherSpaces.map((target) => ({
+        label: `${target.icon || '✦'} ${target.name}`,
         action: async () => {
-          const next = window.prompt('Folder name:', folder.title || 'Folder');
-          if (!next?.trim()) return;
-          folder.title = next.trim();
+          const removed = removePinnedItem(space, folder.id);
+          if (!removed) return;
+          target.pinned.push(removed);
           await saveState(state);
           renderSpaceContent();
+          showToast(`Moved "${folderName}" to ${target.name}`);
         }
-      },
+      })),
       {
-        label: 'New Subfolder...',
+        label: '+ New Space...',
         action: async () => {
-          const name = window.prompt('Subfolder name:', 'Subfolder');
+          const removed = removePinnedItem(space, folder.id);
+          if (!removed) return;
+          const newSpace = {
+            id: uid('space'),
+            name: folderName,
+            headerTitle: '',
+            icon: folder.customIcon || '✦',
+            customIcon: '',
+            themeId: space.themeId || 'midnight-indigo',
+            customColor: '',
+            favorites: [],
+            pinned: [removed],
+            tabIds: []
+          };
+          state.spaces.push(newSpace);
+          state.activeSpaceId = newSpace.id;
+          await saveState(state);
+          await chrome.runtime.sendMessage({ type: 'ARC_ENSURE_CONTAINERS' }).catch(() => {});
+          await chrome.runtime.sendMessage({ type: 'ARC_SWITCH_SPACE', spaceId: newSpace.id, openBlankIfEmpty: true }).catch(() => {});
+          renderSpaceContent();
+          showToast(`Moved "${folderName}" to new Space`);
+        }
+      }
+    ];
+
+    openArcContextMenu(e.clientX, e.clientY, [
+      {
+        label: 'New Nested Folder...',
+        action: async () => {
+          const name = window.prompt('Nested folder name:', 'Subfolder');
           if (!name?.trim()) return;
           folder.items.unshift({
             id: uid('fld'),
@@ -1560,6 +1608,40 @@ function buildFolderGroup(space, folder, parentList) {
         }
       },
       {
+        label: `Turn "${folderName}" into Space`,
+        action: async () => {
+          removePinnedItem(space, folder.id);
+          const newSpace = {
+            id: uid('space'),
+            name: folderName,
+            headerTitle: '',
+            icon: folder.customIcon || '✦',
+            customIcon: '',
+            themeId: space.themeId || 'midnight-indigo',
+            customColor: '',
+            favorites: [],
+            pinned: (folder.items || []).map(deepCloneTreeItem),
+            tabIds: []
+          };
+          state.spaces.push(newSpace);
+          state.activeSpaceId = newSpace.id;
+          await saveState(state);
+          await chrome.runtime.sendMessage({ type: 'ARC_ENSURE_CONTAINERS' }).catch(() => {});
+          await chrome.runtime.sendMessage({ type: 'ARC_SWITCH_SPACE', spaceId: newSpace.id, openBlankIfEmpty: true }).catch(() => {});
+          renderSpaceContent();
+          showToast(`Turned "${folderName}" into a Space`);
+        }
+      },
+      {
+        label: 'Copy All Links',
+        disabled: childTabs.length === 0,
+        action: async () => {
+          const urls = childTabs.map((t) => t.url).join('\n');
+          await navigator.clipboard.writeText(urls).catch(() => {});
+          showToast(`Copied ${childTabs.length} link${childTabs.length === 1 ? '' : 's'}`);
+        }
+      },
+      {
         label: `Open All Tabs (${childTabs.length})`,
         disabled: childTabs.length === 0,
         action: async () => {
@@ -1570,13 +1652,51 @@ function buildFolderGroup(space, folder, parentList) {
       },
       { sep: true },
       {
-        label: 'Delete Folder',
+        label: 'Change Icon...',
+        action: async () => {
+          const next = window.prompt('Enter an emoji/symbol (leave blank to restore folder icon):', folder.customIcon || '');
+          if (next === null) return;
+          folder.customIcon = next.trim();
+          await saveState(state);
+          renderSpaceContent();
+        }
+      },
+      {
+        label: 'Rename...',
+        action: async () => {
+          const next = window.prompt('Folder name:', folderName);
+          if (!next?.trim()) return;
+          folder.title = next.trim();
+          await saveState(state);
+          renderSpaceContent();
+        }
+      },
+      { sep: true },
+      {
+        label: 'Duplicate',
+        action: async () => {
+          const copy = deepCloneTreeItem(folder);
+          copy.title = `${folderName} Copy`;
+          const idx = parentList.findIndex((p) => p.id === folder.id);
+          parentList.splice(idx === -1 ? parentList.length : idx + 1, 0, copy);
+          await saveState(state);
+          renderSpaceContent();
+          showToast(`Duplicated "${folderName}"`);
+        }
+      },
+      {
+        label: 'Move to',
+        submenu: moveTargets
+      },
+      { sep: true },
+      {
+        label: 'Delete',
         danger: true,
         action: async () => {
           removePinnedItem(space, folder.id);
           await saveState(state);
           renderSpaceContent();
-          showToast(`Deleted "${folder.title || 'Folder'}"`);
+          showToast(`Deleted "${folderName}"`);
         }
       }
     ]);

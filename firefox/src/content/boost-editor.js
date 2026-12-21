@@ -82,29 +82,27 @@
     return `#${hex(f(0))}${hex(f(8))}${hex(f(4))}`;
   }
 
-  function polarColor(nx, ny, darkMode, isAccent = false) {
+  function polarColor(nx, ny, darkMode) {
     const dx = nx - 0.5;
     const dy = ny - 0.5;
     const hue = (Math.round(Math.atan2(dy, dx) * (180 / Math.PI)) + 360) % 360;
-    const dist = Math.min(1, Math.hypot(dx, dy) / 0.48);
-    if (isAccent) {
-      const sat = Math.round(12 + dist * 78);
-      const light = darkMode ? Math.round(76 - dist * 16) : Math.round(48 - dist * 14);
-      return hslToHex(hue, sat, light);
-    }
-    const sat = Math.round(dist * 74);
-    const bgLight = darkMode ? Math.round(11 + dist * 12) : Math.round(97 - dist * 18);
+    // Distance from center = Saturation (0% pure neutral in center -> 95% vivid at edges)
+    const rawDist = Math.min(1, Math.hypot(dx, dy) / 0.46);
+    const dist = Math.pow(rawDist, 1.15);
+    const sat = Math.round(dist * 95);
+    const bgLight = darkMode ? Math.round(11 + dist * 23) : Math.round(98 - dist * 36);
     const bg = hslToHex(hue, sat, bgLight);
-    const text = darkMode ? hslToHex(hue, Math.round(dist * 20), 94) : hslToHex(hue, Math.round(dist * 28), 14);
-    const puck = hslToHex(hue, Math.round(18 + dist * 74), darkMode ? Math.round(42 + dist * 12) : Math.round(52 - dist * 10));
-    return { bg, text, puck };
+    const text = darkMode ? hslToHex(hue, Math.round(dist * 18), 95) : hslToHex(hue, Math.round(dist * 24), 12);
+    const puck = hslToHex(hue, sat, darkMode ? Math.round(28 + dist * 24) : Math.round(86 - dist * 36));
+    return { bg, text, puck, dist };
   }
 
   function colorFromPad(nx, ny, darkMode, subAngle = 2.1) {
-    const main = polarColor(nx, ny, darkMode, false);
+    const main = polarColor(nx, ny, darkMode);
     const angleNorm = (((subAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
     const accentHue = Math.round(angleNorm * 360) % 360;
-    const accent = hslToHex(accentHue, 82, darkMode ? 68 : 42);
+    const accentSat = Math.round(32 + main.dist * 63);
+    const accent = hslToHex(accentHue, accentSat, darkMode ? 70 : 40);
     return { bg: main.bg, text: main.text, accent, puck: main.puck, subPuck: accent };
   }
 

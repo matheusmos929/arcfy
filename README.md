@@ -35,13 +35,14 @@
     <td colspan="2" align="center">
       <img src="assets/screenshots/boosts-studio.png" alt="Arcfy Boosts Studio on Firefox" width="49%" />
       <img src="assets/screenshots/capture-editor.png" alt="Arcfy Smart Capture and Annotation Editor" width="49%" /><br />
-      <sub><strong>Boosts Studio</strong> (left): 2D color pad, 20-font grid, Zap &amp; CSS &nbsp;|&nbsp; <strong>Smart Capture Editor</strong> (right): auto-snap, shapes, opacity &amp; Add to Easel</sub>
+      <sub><strong>Boosts Studio</strong> (left): 360° rainbow ring wheel, 20-font grid, Zap &amp; CSS &nbsp;|&nbsp; <strong>Smart Capture Editor</strong> (right): auto-snap, shapes, opacity &amp; Add to Easel</sub>
     </td>
   </tr>
   <tr>
     <td colspan="2" align="center">
-      <img src="assets/screenshots/setup-tab.png" alt="Arcfy Firefox First-Run Setup and Backup Tab" width="82%" /><br />
-      <sub><strong>First-Run Setup &amp; Full Backup:</strong> 1-command frameless window setup &amp; portable JSON backup/restore</sub>
+      <img src="assets/screenshots/split-view.png" alt="Arcfy Split View with Site Controls Popover" width="49%" />
+      <img src="assets/screenshots/setup-tab.png" alt="Arcfy Firefox First-Run Setup and Backup Tab" width="49%" /><br />
+      <sub><strong>Split View</strong> (left): resizable side-by-side panes &amp; frosted Site Controls popover &nbsp;|&nbsp; <strong>First-Run Setup &amp; Backup</strong> (right): theme setup, auto-updates &amp; JSON backup</sub>
     </td>
   </tr>
 </table>
@@ -55,8 +56,11 @@
 - **Isolated Spaces (Firefox):** Each Space owns its own Firefox Container, so you can stay signed into different Google, Outlook, and work accounts in one window.
 - **Two-Finger Trackpad Swipe & Shortcuts:** Swipe left/right anywhere on the sidebar or press `Alt+Shift+Left` / `Alt+Shift+Right` to switch Spaces.
 - **Full Space Personalization:** Right-click or double-click any Space icon in the bottom dock to customize its **Space Name**, optional **Header Title**, **24 icons/emojis**, **custom uploaded image icon**, and **preset or custom theme color**.
-- **Unlimited Nested Folders & Drag-and-Drop:** Create collapsible folders inside folders, drag Today tabs up into Favorites/Pinned/Folders, and reorder everything effortlessly.
-- **Today Tabs + Clear/Archive & Little Arc Popups:** One-click Clear archives unpinned Today tabs; pop any tab into a Little Arc peek window.
+- **Per-Space Responsive Favorites (up to 20) & Deduplication:** Each Space has its own Favorites grid that scales cleanly from 1 to 20 tiles (with Arc's empty Favorites card), and open Favorite or Pinned tabs never duplicate in Today tabs.
+- **Unlimited Nested Folders, Multi-Select & Drag-and-Drop:** Create collapsible folders inside folders, `Shift + Click` / `Cmd + Click` to multi-select Today tabs and drag or archive them together, click an active Pinned tab's title to rename inline, and collapse the Pinned section per Space.
+- **Arc Frosted Context Menus:** Right-click Favorites, Pinned tabs, Today tabs, Folders (*Turn into Space*, *Copy All Links*, *Change Icon*, *Duplicate*, *Move to*), or the Address Bar for full Arc-style menus.
+- **Split View & Little Arc Peek:** Right-click any tab for resizable side-by-side **Split View** (with `[🎛️]` Site Controls popover and double-pill sidebar capsules, plus native Firefox `splitViewId` pairing), and **`Shift + Click`** any link on a webpage to open it in a Little Arc Peek popup.
+- **Spotlight Command Bar (`Alt + Shift + K`) & Archived Tabs Drawer (`📦`):** Jump to any tab, Space, Easel, or quick action from the keyboard, and search/restore archived tabs from the bottom-left Archive drawer.
 
 ### ▣ Infinite Live Arc Easels
 - **Real-Time Live Web Captures:** Embedded live cropped views (clock tickers, dashboards, calendars) that update continuously in real time, with instant **● Live / Static** toggle, reload, and Play/Edit mode.

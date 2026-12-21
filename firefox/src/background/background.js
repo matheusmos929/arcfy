@@ -310,7 +310,7 @@ api.tabs.onCreated.addListener(async (tab) => {
   }
 });
 
-api.tabs.onRemoved.addListener(async (tabId) => {
+api.tabs.onRemoved.addListener(async (tabId, removeInfo) => {
   syncLiveCaptureRules();
   const state = await loadState();
   let changed = false;
@@ -323,6 +323,21 @@ api.tabs.onRemoved.addListener(async (tabId) => {
   }
   if (changed) {
     await saveState(state);
+  }
+  // Keep a fresh New Tab in the active Space if the last visible tab was closed (e.g. via Cmd+W)
+  if (!removeInfo?.isWindowClosing && typeof removeInfo?.windowId === 'number') {
+    try {
+      const winTabs = await api.tabs.query({ windowId: removeInfo.windowId });
+      const visible = winTabs.filter((t) => !t.hidden);
+      if (winTabs.length > 0 && visible.length === 0) {
+        const activeSpace = state.spaces.find((s) => s.id === state.activeSpaceId) || state.spaces[0];
+        const opts = { windowId: removeInfo.windowId, active: true };
+        if (activeSpace?.cookieStoreId) opts.cookieStoreId = activeSpace.cookieStoreId;
+        await api.tabs.create(opts);
+      }
+    } catch {
+      // Ignore if window already closed
+    }
   }
 });
 

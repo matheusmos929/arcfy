@@ -132,6 +132,18 @@ function createSpaceTab(url) {
   return chrome.tabs.create(opts);
 }
 
+async function safeCloseTabs(idsOrId) {
+  const ids = (Array.isArray(idsOrId) ? idsOrId : [idsOrId]).filter((id) => typeof id === 'number');
+  if (ids.length === 0) return;
+  const closeSet = new Set(ids);
+  const allTabs = await chrome.tabs.query({ currentWindow: true });
+  const remainingVisible = allTabs.filter((t) => !t.hidden && !closeSet.has(t.id));
+  if (remainingVisible.length === 0) {
+    await createSpaceTab();
+  }
+  await chrome.tabs.remove(ids);
+}
+
 async function syncTabs() {
   const tabs = await chrome.tabs.query({ currentWindow: true });
   liveTabs = tabs;
@@ -677,7 +689,7 @@ function openFavoriteContextMenu(e, fav, space) {
       disabled: !liveTab,
       action: async () => {
         if (!liveTab) return;
-        await chrome.tabs.remove(liveTab.id);
+        await safeCloseTabs(liveTab.id);
         fav.tabId = undefined;
         await saveState(state);
         renderSpaceContent();
@@ -765,7 +777,7 @@ function openTodayTabContextMenu(e, tab, space, spaceTabs, tabIndex) {
         if (target.cookieStoreId) opts.cookieStoreId = target.cookieStoreId;
         const created = await chrome.tabs.create(opts);
         if (created?.id) target.tabIds.push(created.id);
-        await chrome.tabs.remove(tab.id);
+        await safeCloseTabs(tab.id);
         space.tabIds = space.tabIds.filter((id) => id !== tab.id);
         await saveState(state);
         renderSpaceContent();
@@ -856,7 +868,7 @@ function openTodayTabContextMenu(e, tab, space, spaceTabs, tabIndex) {
         }
         space.tabIds = space.tabIds.filter((id) => id !== tab.id);
         await saveState(state);
-        await chrome.tabs.remove(tab.id);
+        await safeCloseTabs(tab.id);
         showToast('Archived tab');
       }
     },
@@ -879,7 +891,7 @@ function openTodayTabContextMenu(e, tab, space, spaceTabs, tabIndex) {
         state.archivedTabs = state.archivedTabs.slice(0, 100);
         space.tabIds = space.tabIds.filter((id) => !belowIds.includes(id));
         await saveState(state);
-        await chrome.tabs.remove(belowIds);
+        await safeCloseTabs(belowIds);
         showToast(`Archived ${belowIds.length} tab${belowIds.length === 1 ? '' : 's'}`);
       }
     }
@@ -1351,7 +1363,7 @@ function openPinnedContextMenu(e, space, item, titleEl) {
             label: 'Close Tab',
             hint: '⌘W',
             action: async () => {
-              await chrome.tabs.remove(liveTab.id);
+              await safeCloseTabs(liveTab.id);
               item.tabId = undefined;
               await saveState(state);
               renderSpaceContent();
@@ -1497,7 +1509,7 @@ function buildPinnedItemRow(space, item, parentList) {
     actionBtn.title = 'Close Tab (keeps Pin)';
     actionBtn.addEventListener('click', async (e) => {
       e.stopPropagation();
-      await chrome.tabs.remove(openTab.id);
+      await safeCloseTabs(openTab.id);
       item.tabId = undefined;
       await saveState(state);
       renderSpaceContent();
@@ -2153,7 +2165,7 @@ function renderSpaceContent() {
                   space.tabIds = space.tabIds.filter((id) => !idsToClose.includes(id));
                   clearTodaySelection();
                   await saveState(state);
-                  if (idsToClose.length) await chrome.tabs.remove(idsToClose);
+                  if (idsToClose.length) await safeCloseTabs(idsToClose);
                   renderSpaceContent();
                   showToast(`Moved ${idsToClose.length} tabs to ${target.name}`);
                 }
@@ -2173,7 +2185,7 @@ function renderSpaceContent() {
               space.tabIds = space.tabIds.filter((id) => !ids.includes(id));
               clearTodaySelection();
               await saveState(state);
-              await chrome.tabs.remove(ids);
+              await safeCloseTabs(ids);
               showToast(`Archived ${ids.length} tabs`);
             }
           },
@@ -2185,7 +2197,7 @@ function renderSpaceContent() {
               space.tabIds = space.tabIds.filter((id) => !ids.includes(id));
               clearTodaySelection();
               await saveState(state);
-              await chrome.tabs.remove(ids);
+              await safeCloseTabs(ids);
             }
           },
           { sep: true },
@@ -2302,7 +2314,7 @@ function renderSpaceContent() {
     closeBtn.title = 'Close tab';
     closeBtn.addEventListener('click', async (e) => {
       e.stopPropagation();
-      await chrome.tabs.remove(tab.id);
+      await safeCloseTabs(tab.id);
     });
 
     actions.append(peekBtn, pinBtn, closeBtn);
@@ -2835,7 +2847,7 @@ document.getElementById('btn-clear-today').addEventListener('click', async () =>
   }
   state.archivedTabs = state.archivedTabs.slice(0, 200);
   await saveState(state);
-  await chrome.tabs.remove(toClose);
+  await safeCloseTabs(toClose);
   showToast(`Archived ${toClose.length} tab${toClose.length === 1 ? '' : 's'}`);
 });
 

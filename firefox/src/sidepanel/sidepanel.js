@@ -1016,6 +1016,8 @@ function startInlineRenamePinned(titleEl, item, isEasel) {
   const currentTitle = isEasel
     ? state.easels?.[item.easelId]?.title || item.title || 'Untitled Easel'
     : item.title || item.url;
+  const parentRow = titleEl.closest('.tab-row');
+  if (parentRow) parentRow.draggable = false;
   const input = document.createElement('input');
   input.type = 'text';
   input.className = 'tab-rename-input';
@@ -1039,6 +1041,12 @@ function startInlineRenamePinned(titleEl, item, isEasel) {
     renderSpaceContent();
   };
 
+  input.addEventListener('mousedown', (e) => e.stopPropagation());
+  input.addEventListener('pointerdown', (e) => e.stopPropagation());
+  input.addEventListener('dragstart', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  });
   input.addEventListener('click', (e) => e.stopPropagation());
   input.addEventListener('keydown', (e) => {
     e.stopPropagation();

@@ -924,6 +924,228 @@ function openEasel(easelId) {
   }
 }
 
+function startInlineRenamePinned(titleEl, item, isEasel) {
+  const currentTitle = isEasel
+    ? state.easels?.[item.easelId]?.title || item.title || 'Untitled Easel'
+    : item.title || item.url;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'tab-rename-input';
+  input.value = currentTitle;
+  titleEl.replaceWith(input);
+  input.focus();
+  input.select();
+
+  let done = false;
+  const finish = async (commit) => {
+    if (done) return;
+    done = true;
+    const val = input.value.trim();
+    if (commit && val && val !== currentTitle) {
+      item.title = val;
+      if (isEasel && state.easels?.[item.easelId]) {
+        state.easels[item.easelId].title = val;
+      }
+      await saveState(state);
+    }
+    renderSpaceContent();
+  };
+
+  input.addEventListener('click', (e) => e.stopPropagation());
+  input.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      finish(true);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      finish(false);
+    }
+  });
+  input.addEventListener('blur', () => finish(true));
+}
+
+function openPinnedContextMenu(e, space, item, titleEl) {
+  e.preventDefault();
+  e.stopPropagation();
+  const isEasel = item.type === 'easel';
+  const liveTab = liveTabs.find((t) => isPinnedItemMatch(t, item));
+  const isMuted = Boolean(liveTab?.mutedInfo?.muted);
+  const otherSpaces = state.spaces.filter((s) => s.id !== space.id);
+
+  const moveTargets = [
+    ...(!isEasel
+      ? [
+          {
+            label: '★ Favorites',
+            action: async () => {
+              const spaceFavs = getSpaceFavorites(space);
+              if (spaceFavs.length >= 20) {
+                showToast('Favorites is full (max 20)');
+                return;
+              }
+              removePinnedItem(space, item.id);
+              spaceFavs.push({
+                id: uid('fav'),
+                title: item.title || item.url,
+                url: item.url,
+                favicon: item.favicon || '',
+                customIcon: item.customIcon || '',
+                tabId: liveTab?.id || item.tabId
+              });
+              await saveState(state);
+              renderSpaceContent();
+              showToast('Moved to Space Favorites');
+            }
+          }
+        ]
+      : []),
+    ...otherSpaces.map((target) => ({
+      label: `${target.icon || '✦'} ${target.name}`,
+      action: async () => {
+        const removed = removePinnedItem(space, item.id);
+        if (!removed) return;
+        removed.tabId = undefined;
+        target.pinned.push(removed);
+        await saveState(state);
+        renderSpaceContent();
+        showToast(`Moved to ${target.name}`);
+      }
+    }))
+  ];
+
+  const entries = [
+    ...(!isEasel
+      ? [
+          {
+            label: 'Copy Link',
+            hint: '⇧⌘C',
+            action: async () => {
+              if (!item.url) return;
+              await navigator.clipboard.writeText(item.url).catch(() => {});
+              showToast('Link copied');
+            }
+          },
+          { sep: true }
+        ]
+      : []),
+    {
+      label: 'Change Icon...',
+      action: async () => {
+        const next = window.prompt('Enter an emoji/symbol (leave blank to restore default icon):', item.customIcon || '');
+        if (next === null) return;
+        item.customIcon = next.trim();
+        await saveState(state);
+        renderSpaceContent();
+      }
+    },
+    {
+      label: 'Rename...',
+      action: () => {
+        startInlineRenamePinned(titleEl, item, isEasel);
+      }
+    },
+    ...(!isEasel
+      ? [
+          {
+            label: isMuted ? 'Unmute' : 'Mute',
+            disabled: !liveTab,
+            action: async () => {
+              if (!liveTab) return;
+              await chrome.tabs.update(liveTab.id, { muted: !isMuted });
+              showToast(isMuted ? 'Unmuted tab' : 'Muted tab');
+            }
+          },
+          {
+            label: 'Customize Page (Boost)',
+            action: async () => {
+              let targetTab = liveTab;
+              if (targetTab) {
+                await chrome.tabs.update(targetTab.id, { active: true });
+              } else {
+                targetTab = await chrome.tabs.create({ url: item.url });
+              }
+              setTimeout(() => {
+                chrome.runtime.sendMessage({ type: 'ARC_OPEN_BOOSTS' }).catch(() => {});
+              }, targetTab === liveTab ? 80 : 600);
+            }
+          },
+          {
+            label: 'Edit Pinned Page',
+            submenu: [
+              {
+                label: 'Replace Pinned URL with Current',
+                disabled: !liveTab?.url,
+                action: async () => {
+                  if (!liveTab?.url) return;
+                  item.url = liveTab.url;
+                  if (liveTab.favIconUrl) item.favicon = liveTab.favIconUrl;
+                  await saveState(state);
+                  renderSpaceContent();
+                  showToast('Replaced Pinned URL with current page');
+                }
+              },
+              {
+                label: 'Edit...',
+                action: async () => {
+                  const next = window.prompt('Pinned URL:', item.url);
+                  if (next === null || !next.trim()) return;
+                  item.url = /^https?:\/\//i.test(next.trim()) ? next.trim() : `https://${next.trim()}`;
+                  await saveState(state);
+                  renderSpaceContent();
+                  showToast('Updated Pinned URL');
+                }
+              }
+            ]
+          },
+          { sep: true },
+          {
+            label: 'Open in Little Arc',
+            action: () => {
+              if (item.url) chrome.runtime.sendMessage({ type: 'ARC_OPEN_PEEK', url: item.url });
+            }
+          },
+          {
+            label: 'Duplicate',
+            action: async () => {
+              if (item.url) await chrome.tabs.create({ url: item.url });
+            }
+          }
+        ]
+      : [{ sep: true }]),
+    {
+      label: 'Move to',
+      submenu: moveTargets
+    },
+    { sep: true },
+    ...(liveTab
+      ? [
+          {
+            label: 'Close Tab',
+            hint: '⌘W',
+            action: async () => {
+              await chrome.tabs.remove(liveTab.id);
+              item.tabId = undefined;
+              await saveState(state);
+              renderSpaceContent();
+            }
+          }
+        ]
+      : []),
+    {
+      label: isEasel ? 'Remove Easel' : 'Remove Pin',
+      danger: true,
+      action: async () => {
+        removePinnedItem(space, item.id);
+        await saveState(state);
+        renderSpaceContent();
+      }
+    }
+  ];
+
+  openArcContextMenu(e.clientX, e.clientY, entries);
+}
+
 function buildPinnedItemRow(space, item, parentList) {
   const row = document.createElement('div');
   const isEasel = item.type === 'easel';
@@ -990,7 +1212,9 @@ function buildPinnedItemRow(space, item, parentList) {
 
   const icon = document.createElement('span');
   icon.className = 'tab-favicon';
-  if (isEasel) {
+  if (item.customIcon) {
+    icon.textContent = item.customIcon;
+  } else if (isEasel) {
     icon.textContent = '▣';
   } else {
     const img = document.createElement('img');
@@ -1004,7 +1228,18 @@ function buildPinnedItemRow(space, item, parentList) {
   title.textContent = isEasel
     ? state.easels?.[item.easelId]?.title || item.title || 'Untitled Easel'
     : item.title || item.url;
+  if (isActive) {
+    title.title = 'Click to rename';
+    title.addEventListener('click', (e) => {
+      e.stopPropagation();
+      startInlineRenamePinned(title, item, isEasel);
+    });
+  }
   row.appendChild(title);
+
+  row.addEventListener('contextmenu', (e) => {
+    openPinnedContextMenu(e, space, item, title);
+  });
 
   if (isEasel) {
     const badge = document.createElement('span');

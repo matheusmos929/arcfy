@@ -145,8 +145,11 @@ Then fully quit and reopen Firefox!
   - macOS strips execute permissions from `.command` files when downloaded or shared over chat/AirDrop. Use the manual Finder steps above, or run `zsh firefox/install-theme.command` from Terminal (after granting Full Disk Access).
 - **Arcfy sidebar is closed after restarting Firefox**
   - Press **`Cmd + Shift + S`** (macOS) or **`Alt + Shift + S`** (Windows/Linux) to toggle the Left Sidebar back open.
-- **A Live Easel capture shows blank or won't refresh**
-  - Toggle the **● Live** button off and on, or switch to **Play** mode to interact directly. Sites with strict JavaScript frame-busters can still be kept as static snapshots or opened in one click via the capture card's link button.
+- **A Live Easel capture shows Firefox's "cannot open this page" error (for example, Outlook Web)**
+  - Some web apps (such as `outlook.live.com` / `outlook.office.com`) install a **Service Worker** that serves cached responses containing `X-Frame-Options` before Firefox's `webRequest` header stripper can run.
+  - **Workaround:** Open **`about:serviceworkers`** in Firefox's address bar (`Cmd + L`), find the site (e.g. `outlook.live.com`), click **Unregister** (*Cancelar registro*), and click **`↻`** on the Easel card. Unregistering only clears the background cache script; it does not delete your data or log you out.
+  - Also make sure **Access your data for all websites** is turned ON under `about:addons` -> **Arcfy** -> **Permissions** (Arcfy also shows a 1-click **Enable Live Views** banner if this permission is missing).
+  - Sites with strict JavaScript frame-busters can still be kept as static snapshots (click the **● Live** pill) or opened in one click via the capture card's link button.
 
 ---
 

@@ -297,6 +297,8 @@ api.commands.onCommand.addListener(async (command) => {
     await switchSpaceByDelta(-1);
   } else if (command === 'next-space') {
     await switchSpaceByDelta(1);
+  } else if (command === 'open-command-bar') {
+    api.runtime.sendMessage({ type: 'ARC_OPEN_COMMANDBAR' }).catch(() => {});
   }
 });
 

@@ -86,6 +86,13 @@
         "mac": "Command+Shift+S"
       },
       "description": "Toggle Arcfy Left Sidebar"
+    },
+    "open-command-bar": {
+      "suggested_key": {
+        "default": "Alt+Shift+K",
+        "mac": "Alt+Shift+K"
+      },
+      "description": "Open Arcfy Command Bar"
     }
   }
 }

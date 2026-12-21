@@ -41,7 +41,7 @@ html, body {
 .nav-strip {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   padding: 6px 10px 0;
 }
 

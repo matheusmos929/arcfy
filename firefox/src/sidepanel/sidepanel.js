@@ -3135,9 +3135,20 @@ cmdbarModal?.addEventListener('click', (e) => {
   if (e.target === cmdbarModal) cmdbarModal.classList.add('hidden');
 });
 
+document.getElementById('btn-open-cmdbar')?.addEventListener('click', () => {
+  if (cmdbarModal?.classList.contains('hidden')) openCommandBar();
+  else cmdbarModal?.classList.add('hidden');
+});
+
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg?.type === 'ARC_OPEN_COMMANDBAR') {
+    if (cmdbarModal?.classList.contains('hidden')) openCommandBar();
+    else cmdbarModal?.classList.add('hidden');
+  }
+});
+
 document.addEventListener('keydown', (e) => {
-  const isMac = navigator.platform.toUpperCase().includes('MAC');
-  if ((isMac ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === 'k') {
+  if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'k') {
     e.preventDefault();
     if (cmdbarModal?.classList.contains('hidden')) openCommandBar();
     else cmdbarModal?.classList.add('hidden');

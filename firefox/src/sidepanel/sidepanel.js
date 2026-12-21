@@ -355,9 +355,77 @@ function isNonPrimaryOrCtxClick(e) {
 }
 
 document.addEventListener('click', closeContextMenu);
+const ICON_PICKER_PRESETS = [
+  '⭐', '🔥', '💼', '📧', '📅', '💬', '🎧', '🎬',
+  '📚', '💡', '🚀', '🎨', '🛠️', '🧪', '🏠', '🌍',
+  '📌', '⚡', '❤️', '✨', '🧠', '📝', '📊', '🔒',
+  '🛒', '✈️', '🎮', '🌿', '✦', '◆', '◎', '▣'
+];
+
+const iconPickerModal = document.getElementById('icon-picker-modal');
+const iconPickerGrid = document.getElementById('icon-picker-grid');
+const iconPickerInput = document.getElementById('icon-picker-input');
+let iconPickerCallback = null;
+
+function closeIconPicker() {
+  iconPickerModal?.classList.add('hidden');
+  iconPickerCallback = null;
+}
+
+function openIconPickerModal(currentIcon, onSave) {
+  if (!iconPickerModal || !iconPickerGrid || !iconPickerInput) return;
+  iconPickerCallback = onSave;
+  iconPickerInput.value = currentIcon || '';
+  iconPickerGrid.innerHTML = '';
+  for (const sym of ICON_PICKER_PRESETS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `icon-pick-btn${sym === currentIcon ? ' selected' : ''}`;
+    b.textContent = sym;
+    b.addEventListener('click', async () => {
+      const cb = iconPickerCallback;
+      closeIconPicker();
+      if (cb) await cb(sym);
+    });
+    iconPickerGrid.appendChild(b);
+  }
+  iconPickerModal.classList.remove('hidden');
+  iconPickerInput.focus();
+  iconPickerInput.select();
+}
+
+document.getElementById('btn-icon-cancel')?.addEventListener('click', closeIconPicker);
+document.getElementById('btn-icon-restore')?.addEventListener('click', async () => {
+  const cb = iconPickerCallback;
+  closeIconPicker();
+  if (cb) await cb('');
+});
+document.getElementById('btn-icon-save')?.addEventListener('click', async () => {
+  const val = iconPickerInput?.value.trim() || '';
+  const cb = iconPickerCallback;
+  closeIconPicker();
+  if (cb) await cb(val);
+});
+iconPickerInput?.addEventListener('keydown', async (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const val = iconPickerInput.value.trim();
+    const cb = iconPickerCallback;
+    closeIconPicker();
+    if (cb) await cb(val);
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    closeIconPicker();
+  }
+});
+iconPickerModal?.addEventListener('click', (e) => {
+  if (e.target === iconPickerModal) closeIconPicker();
+});
+
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeContextMenu();
+    closeIconPicker();
     cmdbarModal?.classList.add('hidden');
     archiveModal?.classList.add('hidden');
     spaceModal?.classList.add('hidden');
@@ -529,12 +597,12 @@ function openFavoriteContextMenu(e, fav, space) {
     { sep: true },
     {
       label: 'Change Icon...',
-      action: async () => {
-        const next = window.prompt('Enter an emoji/symbol (leave blank to restore site icon):', fav.customIcon || '');
-        if (next === null) return;
-        fav.customIcon = next.trim();
-        await saveState(state);
-        renderFavorites();
+      action: () => {
+        openIconPickerModal(fav.customIcon || '', async (val) => {
+          fav.customIcon = val;
+          await saveState(state);
+          renderFavorites();
+        });
       }
     },
     {
@@ -718,12 +786,12 @@ function openTodayTabContextMenu(e, tab, space, spaceTabs, tabIndex) {
     { sep: true },
     {
       label: 'Change Icon...',
-      action: async () => {
-        const next = window.prompt('Enter an emoji/symbol (leave blank to restore site icon):', override?.customIcon || '');
-        if (next === null) return;
-        setTabOverride(tab.id, { customIcon: next.trim() });
-        await saveState(state);
-        renderSpaceContent();
+      action: () => {
+        openIconPickerModal(override?.customIcon || '', async (val) => {
+          setTabOverride(tab.id, { customIcon: val });
+          await saveState(state);
+          renderSpaceContent();
+        });
       }
     },
     {
@@ -1184,12 +1252,12 @@ function openPinnedContextMenu(e, space, item, titleEl) {
       : []),
     {
       label: 'Change Icon...',
-      action: async () => {
-        const next = window.prompt('Enter an emoji/symbol (leave blank to restore default icon):', item.customIcon || '');
-        if (next === null) return;
-        item.customIcon = next.trim();
-        await saveState(state);
-        renderSpaceContent();
+      action: () => {
+        openIconPickerModal(item.customIcon || '', async (val) => {
+          item.customIcon = val;
+          await saveState(state);
+          renderSpaceContent();
+        });
       }
     },
     {
@@ -1702,12 +1770,12 @@ function buildFolderGroup(space, folder, parentList) {
       { sep: true },
       {
         label: 'Change Icon...',
-        action: async () => {
-          const next = window.prompt('Enter an emoji/symbol (leave blank to restore folder icon):', folder.customIcon || '');
-          if (next === null) return;
-          folder.customIcon = next.trim();
-          await saveState(state);
-          renderSpaceContent();
+        action: () => {
+          openIconPickerModal(folder.customIcon || '', async (val) => {
+            folder.customIcon = val;
+            await saveState(state);
+            renderSpaceContent();
+          });
         }
       },
       {

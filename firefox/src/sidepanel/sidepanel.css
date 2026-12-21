@@ -1203,6 +1203,32 @@ html, body {
   flex-shrink: 0;
 }
 
+.icon-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+
+.icon-pick-btn {
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.icon-pick-btn:hover,
+.icon-pick-btn.selected {
+  background: rgba(129, 140, 248, 0.28);
+  border-color: var(--accent);
+}
+
 .toast {
   position: fixed;
   bottom: 48px;

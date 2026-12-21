@@ -233,6 +233,21 @@
     </div>
   </div>
 
+  <!-- Custom Icon / Emoji Picker Modal (replaces native window.prompt so macOS emoji picker works!) -->
+  <div id="icon-picker-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Change Icon">
+    <div class="modal-card icon-picker-card">
+      <h2>Change Icon</h2>
+      <div id="icon-picker-grid" class="icon-picker-grid"></div>
+      <input id="icon-picker-input" class="archive-search" type="text" maxlength="8" placeholder="Or type / Ctrl+Cmd+Space for any emoji..." autocomplete="off" />
+      <div class="modal-actions">
+        <button id="btn-icon-restore" class="btn-secondary" type="button">Restore Default</button>
+        <div style="flex:1;"></div>
+        <button id="btn-icon-cancel" class="btn-secondary" type="button">Cancel</button>
+        <button id="btn-icon-save" class="btn-primary" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script type="module" src="sidepanel.js"></script>

@@ -84,14 +84,18 @@
 
   function colorFromPad(nx, ny, darkMode, subAngle = 2.1) {
     const hue = Math.round(nx * 360);
-    const sat = Math.round(14 + (1 - Math.abs(ny - 0.5) * 1.4) * 62);
-    const bgLight = darkMode ? Math.round(10 + (1 - ny) * 18) : Math.round(84 + (1 - ny) * 13);
-    const bg = hslToHex(hue, Math.max(8, Math.min(72, sat)), bgLight);
-    const text = darkMode ? hslToHex(hue, 18, 93) : hslToHex(hue, 26, 15);
+    const sat = Math.round(20 + (1 - Math.abs(ny - 0.5) * 1.1) * 58);
+    // Smooth continuous lightness from top (96% light) to bottom (10% dark) with zero abrupt jump
+    const effY = darkMode ? Math.max(0.55, ny) : ny;
+    const bgLight = Math.round(96 - effY * 86);
+    const isDarkBg = bgLight < 54;
+    const bg = hslToHex(hue, Math.max(10, Math.min(72, sat)), bgLight);
+    const text = isDarkBg ? hslToHex(hue, 16, 94) : hslToHex(hue, 26, 14);
     const angleNorm = (((subAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
     const accentHue = (hue + Math.round(angleNorm * 360)) % 360;
-    const accent = hslToHex(accentHue, 78, darkMode ? 68 : 44);
-    const puck = hslToHex(hue, Math.max(12, Math.min(82, sat + 12)), darkMode ? 42 : 52);
+    const accentLight = isDarkBg ? Math.round(66 + (1 - effY) * 10) : Math.round(36 + (1 - effY) * 12);
+    const accent = hslToHex(accentHue, 78, Math.max(30, Math.min(76, accentLight)));
+    const puck = hslToHex(hue, Math.max(16, Math.min(84, sat + 10)), Math.max(18, Math.min(88, bgLight)));
     const subPuck = accent;
     return { bg, text, accent, puck, subPuck };
   }
@@ -633,7 +637,7 @@
       const nx = typeof boost.color.padX === 'number' ? boost.color.padX : 0.76;
       const ny = typeof boost.color.padY === 'number' ? boost.color.padY : 0.56;
       const subAngle = typeof boost.color.subAngle === 'number' ? boost.color.subAngle : 2.1;
-      const dark = Boolean(boost.color.invert) || ny > 0.52;
+      const dark = Boolean(boost.color.invert);
       const derived = colorFromPad(nx, ny, dark, subAngle);
 
       puckMain.style.left = `${Math.round(nx * 100)}%`;
@@ -711,7 +715,7 @@
       const nx = Math.max(0.05, Math.min(0.95, (e.clientX - r.left) / r.width));
       const ny = Math.max(0.05, Math.min(0.95, (e.clientY - r.top) / r.height));
       const subAngle = typeof boost.color.subAngle === 'number' ? boost.color.subAngle : 2.1;
-      const dark = Boolean(boost.color.invert) || ny > 0.52;
+      const dark = Boolean(boost.color.invert);
       const derived = colorFromPad(nx, ny, dark, subAngle);
       boost.enabled = true;
       boost.color.enabled = true;
@@ -732,7 +736,7 @@
       const cx = r.left + nx * r.width;
       const cy = r.top + ny * r.height;
       const subAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
-      const dark = Boolean(boost.color.invert) || ny > 0.52;
+      const dark = Boolean(boost.color.invert);
       const derived = colorFromPad(nx, ny, dark, subAngle);
       boost.enabled = true;
       boost.color.enabled = true;

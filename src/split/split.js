@@ -61,6 +61,7 @@ function setPaneUrl(side, url) {
 
 function closePopover() {
   popover.classList.add('hidden');
+  root.classList.remove('popover-open');
   activePopoverSide = null;
   root.querySelectorAll('.pane-controls-btn').forEach((b) => b.classList.remove('open'));
 }
@@ -73,6 +74,7 @@ function openPopover(side, anchorBtn) {
   closePopover();
   activePopoverSide = side;
   anchorBtn.classList.add('open');
+  root.classList.add('popover-open');
   const url = side === 'left' ? leftUrl : rightUrl;
   popoverSecurity.textContent = url.startsWith('https://') ? '🔒 Secure' : '⚠ Not Secure';
   popoverHost.textContent = hostLabel(url);
@@ -112,7 +114,16 @@ popover.querySelectorAll('[data-pop]').forEach((btn) => {
         api.runtime.sendMessage({ type: 'ARC_OPEN_BOOSTS' }).catch(() => {});
       }, 700);
     } else if (action === 'capture') {
-      api.runtime.sendMessage({ type: 'ARC_TRIGGER_CAPTURE' }).catch(() => {});
+      try {
+        const dataUrl = await api.tabs.captureVisibleTab(null, { format: 'png' });
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `arcfy-split-${Date.now()}.png`;
+        a.click();
+        showToast('Saved Split View capture');
+      } catch {
+        showToast('Could not capture Split View');
+      }
     } else if (action === 'popout') {
       api.tabs.create({ url: curUrl });
     } else if (action === 'swap') {

@@ -173,7 +173,8 @@ html, body {
   height: 54px;
 }
 
-.split-root.resizing .pane-frame {
+.split-root.resizing .pane-frame,
+.split-root.popover-open .pane-frame {
   pointer-events: none;
 }
 

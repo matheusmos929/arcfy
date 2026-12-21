@@ -433,7 +433,7 @@ function openInSplitView(targetUrl) {
   const splitUrl = chrome.runtime.getURL(
     `src/split/split.html?left=${encodeURIComponent(left)}&right=${encodeURIComponent(right)}`
   );
-  createSpaceTab(splitUrl);
+  chrome.tabs.create({ url: splitUrl });
 }
 
 function openFavoriteContextMenu(e, fav, space) {

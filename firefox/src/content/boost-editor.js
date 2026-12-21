@@ -54,7 +54,9 @@
         enabled: false,
         padX: 0.30,
         padY: 0.25,
-        subAngle: 2.1,
+        radius: 0.26,
+        mainAngle: 2.35,
+        subOffset: 2.1,
         bg: '#1c1d26',
         text: '#f4f4f8',
         accent: '#818cf8',
@@ -82,28 +84,21 @@
     return `#${hex(f(0))}${hex(f(8))}${hex(f(4))}`;
   }
 
-  function polarColor(nx, ny, darkMode) {
-    const dx = nx - 0.5;
-    const dy = ny - 0.5;
-    const hue = (Math.round(Math.atan2(dy, dx) * (180 / Math.PI)) + 360) % 360;
-    // Distance from center = Saturation (0% pure neutral in center -> 95% vivid on circular rim)
-    const rawDist = Math.min(1, Math.hypot(dx, dy) / 0.40);
-    const dist = Math.pow(rawDist, 1.15);
-    const sat = Math.round(dist * 95);
-    const bgLight = darkMode ? Math.round(11 + dist * 23) : Math.round(98 - dist * 36);
+  function colorFromWheel(mainAngle, radius, darkMode, subOffset = 2.1) {
+    const normAngle = (a) => ((((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2));
+    const hue = Math.round(normAngle(mainAngle) * 360) % 360;
+    const subHue = Math.round(normAngle(mainAngle + subOffset) * 360) % 360;
+    const rawDist = Math.min(1, Math.max(0, radius / 0.41));
+    const dist = Math.pow(rawDist, 1.1);
+    const sat = Math.round(dist * 92);
+    const bgLight = darkMode ? Math.round(11 + dist * 20) : Math.round(98 - dist * 24);
     const bg = hslToHex(hue, sat, bgLight);
-    const text = darkMode ? hslToHex(hue, Math.round(dist * 18), 95) : hslToHex(hue, Math.round(dist * 24), 12);
-    const puck = hslToHex(hue, sat, darkMode ? Math.round(28 + dist * 24) : Math.round(86 - dist * 36));
-    return { bg, text, puck, dist };
-  }
-
-  function colorFromPad(nx, ny, darkMode, subAngle = 2.1) {
-    const main = polarColor(nx, ny, darkMode);
-    const angleNorm = (((subAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
-    const accentHue = Math.round(angleNorm * 360) % 360;
-    const accentSat = Math.round(32 + main.dist * 63);
-    const accent = hslToHex(accentHue, accentSat, darkMode ? 70 : 40);
-    return { bg: main.bg, text: main.text, accent, puck: main.puck, subPuck: accent };
+    const text = darkMode ? hslToHex(hue, Math.round(dist * 18), 94) : hslToHex(hue, Math.round(dist * 24), 14);
+    const accentSat = Math.round(28 + dist * 66);
+    const accent = hslToHex(subHue, accentSat, darkMode ? 68 : 40);
+    const puck = hslToHex(hue, Math.max(8, sat), darkMode ? Math.round(34 + dist * 20) : Math.round(82 - dist * 30));
+    const subPuck = hslToHex(subHue, Math.max(12, accentSat), darkMode ? 52 : 28);
+    return { bg, text, accent, puck, subPuck };
   }
 
   function cssEscapeIdent(str) {
@@ -300,27 +295,38 @@
         cursor: crosshair;
         overflow: hidden;
       }
+      .pad-ring {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        border-radius: 50%;
+        border: 1.5px solid rgba(28, 27, 34, 0.45);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 1;
+      }
       .puck-main {
         position: absolute;
-        width: 44px;
-        height: 44px;
+        width: 40px;
+        height: 40px;
         border-radius: 50%;
         border: 3px solid #ffffff;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
         transform: translate(-50%, -50%);
         pointer-events: none;
+        z-index: 2;
       }
       .puck-sub {
         position: absolute;
-        width: 28px;
-        height: 28px;
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
         border: 2.5px solid #ffffff;
         box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
         transform: translate(-50%, -50%);
         pointer-events: auto;
         cursor: grab;
-        z-index: 2;
+        z-index: 3;
       }
       .puck-sub:active {
         cursor: grabbing;
@@ -537,6 +543,7 @@
       <div class="body">
         <div class="color-pad-frame" id="pad-frame">
           <div class="color-pad" id="color-pad">
+            <div class="pad-ring" id="pad-ring"></div>
             <div class="puck-main" id="puck-main"></div>
             <div class="puck-sub" id="puck-sub"></div>
           </div>
@@ -595,6 +602,7 @@
     const btnEnabled = $('#btn-enabled');
     const padFrame = $('#pad-frame');
     const colorPad = $('#color-pad');
+    const padRing = $('#pad-ring');
     const puckMain = $('#puck-main');
     const puckSub = $('#puck-sub');
     const btnInvert = $('#btn-invert');
@@ -641,20 +649,29 @@
       btnEnabled.classList.toggle('off', !boost.enabled);
 
       // Color Pad pucks
-      const nx = typeof boost.color.padX === 'number' ? boost.color.padX : 0.30;
-      const ny = typeof boost.color.padY === 'number' ? boost.color.padY : 0.25;
-      const subAngle = typeof boost.color.subAngle === 'number' ? boost.color.subAngle : 2.1;
+      const mainAngle = typeof boost.color.mainAngle === 'number' ? boost.color.mainAngle : 2.35;
+      const radius = typeof boost.color.radius === 'number' ? boost.color.radius : 0.26;
+      const subOffset = typeof boost.color.subOffset === 'number' ? boost.color.subOffset : 2.1;
       const dark = Boolean(boost.color.invert);
-      const derived = colorFromPad(nx, ny, dark, subAngle);
+      const derived = colorFromWheel(mainAngle, radius, dark, subOffset);
 
-      puckMain.style.left = `${Math.round(nx * 100)}%`;
-      puckMain.style.top = `${Math.round(ny * 100)}%`;
+      const mainX = 50 + Math.cos(mainAngle) * radius * 100;
+      const mainY = 50 + Math.sin(mainAngle) * radius * 100;
+      const subAngle = mainAngle + subOffset;
+      const subX = 50 + Math.cos(subAngle) * radius * 100;
+      const subY = 50 + Math.sin(subAngle) * radius * 100;
+
+      const ringDiameter = Math.max(0, radius * 200);
+      padRing.style.width = `${ringDiameter.toFixed(1)}%`;
+      padRing.style.height = `${ringDiameter.toFixed(1)}%`;
+      padRing.style.opacity = radius > 0.03 ? '1' : '0';
+
+      puckMain.style.left = `${mainX.toFixed(1)}%`;
+      puckMain.style.top = `${mainY.toFixed(1)}%`;
       puckMain.style.background = boost.color.enabled ? derived.puck : '#66666b';
 
-      const orbitX = Math.max(8, Math.min(92, nx * 100 + Math.cos(subAngle) * 18));
-      const orbitY = Math.max(8, Math.min(92, ny * 100 + Math.sin(subAngle) * 18));
-      puckSub.style.left = `${orbitX.toFixed(1)}%`;
-      puckSub.style.top = `${orbitY.toFixed(1)}%`;
+      puckSub.style.left = `${subX.toFixed(1)}%`;
+      puckSub.style.top = `${subY.toFixed(1)}%`;
       puckSub.style.background = boost.color.enabled ? derived.subPuck : '#242429';
 
       padFrame.style.background =
@@ -710,30 +727,23 @@
       }
     }
 
-    // Full 360° Rainbow 2D Color Pad + Orbital Accent Dial
+    // OG Arc Concentric Ring Wheel: both pucks ride on the same shared saturation ring centered at (50%, 50%)
     let draggingPad = false;
     let draggingSub = false;
     function applyPadFromEvent(e) {
       const r = colorPad.getBoundingClientRect();
-      let dx = (e.clientX - r.left) / r.width - 0.5;
-      let dy = (e.clientY - r.top) / r.height - 0.5;
-      // Constrain big circle smoothly inside a true circular wheel inside the square pad
-      const maxR = 0.40;
-      const d = Math.hypot(dx, dy);
-      if (d > maxR) {
-        dx = (dx / d) * maxR;
-        dy = (dy / d) * maxR;
-      }
-      const nx = 0.5 + dx;
-      const ny = 0.5 + dy;
-      const subAngle = typeof boost.color.subAngle === 'number' ? boost.color.subAngle : 2.1;
+      const dx = (e.clientX - r.left) / r.width - 0.5;
+      const dy = (e.clientY - r.top) / r.height - 0.5;
+      const radius = Math.max(0.02, Math.min(0.41, Math.hypot(dx, dy)));
+      const mainAngle = Math.atan2(dy, dx);
+      const subOffset = typeof boost.color.subOffset === 'number' ? boost.color.subOffset : 2.1;
       const dark = Boolean(boost.color.invert);
-      const derived = colorFromPad(nx, ny, dark, subAngle);
+      const derived = colorFromWheel(mainAngle, radius, dark, subOffset);
       boost.enabled = true;
       boost.color.enabled = true;
-      boost.color.padX = nx;
-      boost.color.padY = ny;
-      boost.color.subAngle = subAngle;
+      boost.color.mainAngle = mainAngle;
+      boost.color.radius = radius;
+      boost.color.subOffset = subOffset;
       boost.color.bg = derived.bg;
       boost.color.text = derived.text;
       boost.color.accent = derived.accent;
@@ -743,16 +753,18 @@
 
     function applySubDialFromEvent(e) {
       const r = colorPad.getBoundingClientRect();
-      const nx = typeof boost.color.padX === 'number' ? boost.color.padX : 0.30;
-      const ny = typeof boost.color.padY === 'number' ? boost.color.padY : 0.25;
-      const cx = r.left + nx * r.width;
-      const cy = r.top + ny * r.height;
-      const subAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
+      const dx = (e.clientX - r.left) / r.width - 0.5;
+      const dy = (e.clientY - r.top) / r.height - 0.5;
+      const mainAngle = typeof boost.color.mainAngle === 'number' ? boost.color.mainAngle : 2.35;
+      const radius = Math.max(0.08, typeof boost.color.radius === 'number' ? boost.color.radius : 0.26);
+      const subOffset = Math.atan2(dy, dx) - mainAngle;
       const dark = Boolean(boost.color.invert);
-      const derived = colorFromPad(nx, ny, dark, subAngle);
+      const derived = colorFromWheel(mainAngle, radius, dark, subOffset);
       boost.enabled = true;
       boost.color.enabled = true;
-      boost.color.subAngle = subAngle;
+      boost.color.mainAngle = mainAngle;
+      boost.color.radius = radius;
+      boost.color.subOffset = subOffset;
       boost.color.bg = derived.bg;
       boost.color.text = derived.text;
       boost.color.accent = derived.accent;
@@ -827,10 +839,10 @@
       boost.enabled = true;
       boost.color.invert = !boost.color.invert;
       if (boost.color.enabled) {
-        const nx = typeof boost.color.padX === 'number' ? boost.color.padX : 0.30;
-        const ny = typeof boost.color.padY === 'number' ? boost.color.padY : 0.25;
-        const subAngle = typeof boost.color.subAngle === 'number' ? boost.color.subAngle : 2.1;
-        const derived = colorFromPad(nx, ny, boost.color.invert, subAngle);
+        const mainAngle = typeof boost.color.mainAngle === 'number' ? boost.color.mainAngle : 2.35;
+        const radius = typeof boost.color.radius === 'number' ? boost.color.radius : 0.26;
+        const subOffset = typeof boost.color.subOffset === 'number' ? boost.color.subOffset : 2.1;
+        const derived = colorFromWheel(mainAngle, radius, boost.color.invert, subOffset);
         boost.color.bg = derived.bg;
         boost.color.text = derived.text;
         boost.color.accent = derived.accent;

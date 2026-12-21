@@ -52,18 +52,36 @@
       const bg = c.bg || '#141522';
       const text = c.text || '#f4f4f8';
       const accent = c.accent || '#818cf8';
+      const isDark = typeof c.padY === 'number' ? Boolean(c.invert) || c.padY > 0.52 : true;
+      const surface = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.045)';
+      const border = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 0, 0, 0.14)';
       rules.push(`
         html, body {
           background-color: ${bg} !important;
           color: ${text} !important;
         }
-        body *:not(img):not(video):not(picture):not(canvas):not(svg):not(svg *):not(#arcfy-boost-root):not(#arc-preserved-left-root) {
+        :where(body *:not(img):not(video):not(picture):not(canvas):not(svg):not(svg *):not(#arcfy-boost-root):not(#arcfy-boost-root *):not(#arc-preserved-left-root):not(#arc-preserved-left-root *)) {
           background-color: transparent !important;
           color: ${text} !important;
-          border-color: rgba(128, 128, 148, 0.28) !important;
+          border-color: ${border} !important;
         }
-        a, a * {
+        :where(header, nav, aside, footer, pre, code, blockquote, table, th, input, textarea, select, [role="dialog"], [role="menu"]):not(#arcfy-boost-root):not(#arcfy-boost-root *) {
+          background-color: ${surface} !important;
+        }
+        body :where(h1, h2, h3):not(#arcfy-boost-root *) {
           color: ${accent} !important;
+        }
+        body a:not(#arcfy-boost-root *),
+        body a:not(#arcfy-boost-root *) * {
+          color: ${accent} !important;
+        }
+        body button:not(#arcfy-boost-root *),
+        body [role="button"]:not(#arcfy-boost-root *) {
+          border-color: ${accent} !important;
+        }
+        ::selection {
+          background: ${accent} !important;
+          color: ${bg} !important;
         }
       `);
     }

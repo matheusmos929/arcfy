@@ -86,8 +86,8 @@
     const dx = nx - 0.5;
     const dy = ny - 0.5;
     const hue = (Math.round(Math.atan2(dy, dx) * (180 / Math.PI)) + 360) % 360;
-    // Distance from center = Saturation (0% pure neutral in center -> 95% vivid at edges)
-    const rawDist = Math.min(1, Math.hypot(dx, dy) / 0.46);
+    // Distance from center = Saturation (0% pure neutral in center -> 95% vivid on circular rim)
+    const rawDist = Math.min(1, Math.hypot(dx, dy) / 0.40);
     const dist = Math.pow(rawDist, 1.15);
     const sat = Math.round(dist * 95);
     const bgLight = darkMode ? Math.round(11 + dist * 23) : Math.round(98 - dist * 36);
@@ -280,7 +280,7 @@
       .color-pad-frame {
         position: relative;
         width: 100%;
-        height: 176px;
+        aspect-ratio: 1 / 1;
         border-radius: 18px;
         padding: 9px;
         background: conic-gradient(from 90deg, hsl(0, 92%, 56%), hsl(45, 95%, 54%), hsl(90, 82%, 52%), hsl(150, 82%, 48%), hsl(195, 92%, 52%), hsl(240, 88%, 56%), hsl(295, 86%, 56%), hsl(360, 92%, 56%));
@@ -651,8 +651,8 @@
       puckMain.style.top = `${Math.round(ny * 100)}%`;
       puckMain.style.background = boost.color.enabled ? derived.puck : '#66666b';
 
-      const orbitX = Math.max(8, Math.min(92, nx * 100 + Math.cos(subAngle) * 16));
-      const orbitY = Math.max(10, Math.min(90, ny * 100 + Math.sin(subAngle) * 20));
+      const orbitX = Math.max(8, Math.min(92, nx * 100 + Math.cos(subAngle) * 18));
+      const orbitY = Math.max(8, Math.min(92, ny * 100 + Math.sin(subAngle) * 18));
       puckSub.style.left = `${orbitX.toFixed(1)}%`;
       puckSub.style.top = `${orbitY.toFixed(1)}%`;
       puckSub.style.background = boost.color.enabled ? derived.subPuck : '#242429';
@@ -715,8 +715,17 @@
     let draggingSub = false;
     function applyPadFromEvent(e) {
       const r = colorPad.getBoundingClientRect();
-      const nx = Math.max(0.06, Math.min(0.94, (e.clientX - r.left) / r.width));
-      const ny = Math.max(0.06, Math.min(0.94, (e.clientY - r.top) / r.height));
+      let dx = (e.clientX - r.left) / r.width - 0.5;
+      let dy = (e.clientY - r.top) / r.height - 0.5;
+      // Constrain big circle smoothly inside a true circular wheel inside the square pad
+      const maxR = 0.40;
+      const d = Math.hypot(dx, dy);
+      if (d > maxR) {
+        dx = (dx / d) * maxR;
+        dy = (dy / d) * maxR;
+      }
+      const nx = 0.5 + dx;
+      const ny = 0.5 + dy;
       const subAngle = typeof boost.color.subAngle === 'number' ? boost.color.subAngle : 2.1;
       const dark = Boolean(boost.color.invert);
       const derived = colorFromPad(nx, ny, dark, subAngle);

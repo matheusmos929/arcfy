@@ -480,6 +480,38 @@ html, body {
   opacity: 1;
 }
 
+.fav-unread-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #f43f5e;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.fav-unread-badge.is-dot {
+  min-width: 8px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  top: 6px;
+  right: 6px;
+}
+
+.fav-tile:hover .fav-unread-badge {
+  opacity: 0;
+}
+
 .fav-add-tile {
   border-style: dashed;
   color: var(--text-muted);

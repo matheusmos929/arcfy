@@ -438,6 +438,17 @@ function openArcContextMenu(x, y, entries) {
   activeCtxMenu = menu;
 }
 
+function extractUnreadBadge(title) {
+  if (!title) return '';
+  const numMatch = title.match(/(?:^|\s)[(\[]\s*(\d[\d,]*)\+?\s*[)\]]/);
+  if (numMatch) {
+    const n = parseInt(numMatch[1].replace(/,/g, ''), 10);
+    if (n > 0) return n > 99 ? '99+' : String(n);
+  }
+  if (/^\s*[*•●]\s/.test(title)) return '•';
+  return '';
+}
+
 function findFavoriteLiveTab(fav, space) {
   const favNorm = normalizeUrlForMatch(fav.url);
   return liveTabs.find(
@@ -943,6 +954,15 @@ function renderFavorites() {
     tile.addEventListener('contextmenu', (e) => {
       openFavoriteContextMenu(e, fav, activeSpace);
     });
+
+    const favLiveTab = findFavoriteLiveTab(fav, activeSpace);
+    const unread = extractUnreadBadge(favLiveTab?.title);
+    if (unread) {
+      const badge = document.createElement('span');
+      badge.className = `fav-unread-badge${unread === '•' ? ' is-dot' : ''}`;
+      if (unread !== '•') badge.textContent = unread;
+      tile.appendChild(badge);
+    }
 
     const rem = document.createElement('button');
     rem.className = 'fav-remove';

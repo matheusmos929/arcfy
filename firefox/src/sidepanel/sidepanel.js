@@ -1937,7 +1937,7 @@ function renderSpaceContent() {
     .map((id) => liveTabs.find((t) => t.id === id))
     .filter((t) => t && !isFavoriteTab(t, spaceFavs) && !isPinnedTab(t, space));
 
-  const NONE_SPLIT = typeof chrome.tabs?.SPLIT_VIEW_ID_NONE === 'number' ? chrome.tabs.SPLIT_VIEW_ID_NONE : -1;
+  const NONE_SPLIT = -1;
   const renderedSplitIds = new Set();
 
   for (let tabIdx = 0; tabIdx < spaceTabs.length; tabIdx++) {

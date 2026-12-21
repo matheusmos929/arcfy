@@ -160,8 +160,9 @@ Then fully quit and reopen Firefox!
 | **Previous Space** | `Alt + Shift + Left` | `Alt + Shift + Left` |
 | **Next Space** | `Alt + Shift + Right` | `Alt + Shift + Right` |
 | **Toggle Left Sidebar** | `Cmd + Shift + S` | `Alt + Shift + S` |
+| **Open Command Bar** | `Alt + Shift + K` | `Alt + Shift + K` |
 
-All shortcuts can be customized in `about:addons` (Firefox) or `edge://extensions/shortcuts` / `chrome://extensions/shortcuts`.
+All shortcuts can be customized in `about:addons` (click the top-right gear `⚙️` -> **Manage Extension Shortcuts** in Firefox) or `edge://extensions/shortcuts` / `chrome://extensions/shortcuts`.
 
 ---
 

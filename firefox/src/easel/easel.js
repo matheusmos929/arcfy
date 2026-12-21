@@ -678,7 +678,7 @@ document.querySelectorAll('.tool-btn[data-tool]').forEach((btn) => {
 
 titleInput.addEventListener('input', () => {
   easel.title = titleInput.value || 'Untitled Easel';
-  document.title = `${easel.title} · Arc Easel`;
+  document.title = `${easel.title} · Arcfy Easel`;
   // Sync title in pinned sidebar entries
   for (const s of state.spaces) {
     for (const p of s.pinned) {
@@ -838,7 +838,7 @@ async function init() {
   }
   easel = state.easels[easelId];
   titleInput.value = easel.title;
-  document.title = `${easel.title} · Arc Easel`;
+  document.title = `${easel.title} · Arcfy Easel`;
 async function ensureHostPermissionBanner() {
   const api = globalThis.browser || globalThis.chrome;
   if (!api?.permissions?.contains) return;

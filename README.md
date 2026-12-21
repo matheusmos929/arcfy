@@ -5,14 +5,14 @@
 <h1 align="center">Arcfy</h1>
 
 <p align="center">
-  <strong>Arcfy</strong> brings the iconic <strong>Arc Browser</strong> workflow (isolated Spaces, nested Folders, Live Easels, Smart Capture with annotations, and Arc Boosts) to permanent, major browsers with <strong>zero build step</strong>.
+  <strong>Arcfy</strong> is an independent, open-source browser extension that brings isolated Spaces, nested Folders, Live Easels, Split View, Smart Capture with annotations, and Site Boosts to permanent, major browsers with <strong>zero build step</strong>.
 </p>
 
 > **Recommended Browser: Mozilla Firefox**
-> Arcfy is built **Firefox-first** and delivers the optimal Arc experience on **Mozilla Firefox**. Firefox is the only major, decades-old browser that natively gives extensions:
+> Arcfy is built **Firefox-first** and delivers its optimal experience on **Mozilla Firefox**. Firefox is the only major, decades-old browser that natively gives extensions:
 > - A true **Left Sidebar** (`sidebar_action`) on every page
 > - **Container-isolated Spaces** (`contextualIdentities` + `tabs.hide`/`tabs.show`): completely independent Google, Outlook, and web app logins per Space inside **one single window**
-> - A **frameless Arc window** via `userChrome.css` (hides the top tab bar and auto-hides the address bar)
+> - A **frameless browser window** via `userChrome.css` (hides the top tab bar and auto-hides the address bar)
 >
 > A **Chromium build** (Microsoft Edge / Google Chrome) is also included in the root folder with Live Easels, Capture, Boosts, Nested Folders, and an injected Left-Edge Sidebar Drawer, with the caveat that Chromium does not allow extensions to isolate cookies per Space in a single window or hide the native browser chrome.
 
@@ -52,17 +52,17 @@
 ## Features
 
 ### ✦ Sidebar, Spaces & Tab Management
-- **Arc URL Pill & Site Control Center:** Displays the active site's clean domain with inline **Copy URL (`🔗`)** and **Site Controls (`[🎛️]`)** popover (Back/Forward/Reload, Boost, Capture, New Easel).
+- **URL Pill & Site Control Center:** Displays the active site's clean domain with inline **Copy URL (`🔗`)** and **Site Controls (`[🎛️]`)** popover (Back/Forward/Reload, Boost, Capture, New Easel).
 - **Isolated Spaces (Firefox):** Each Space owns its own Firefox Container, so you can stay signed into different Google, Outlook, and work accounts in one window.
 - **Two-Finger Trackpad Swipe & Shortcuts:** Swipe left/right anywhere on the sidebar or press `Alt+Shift+Left` / `Alt+Shift+Right` to switch Spaces.
 - **Full Space Personalization:** Right-click or double-click any Space icon in the bottom dock to customize its **Space Name**, optional **Header Title**, **24 icons/emojis**, **custom uploaded image icon**, and **preset or custom theme color**.
-- **Per-Space Responsive Favorites (up to 20) & Deduplication:** Each Space has its own Favorites grid that scales cleanly from 1 to 20 tiles (with Arc's empty Favorites card), and open Favorite or Pinned tabs never duplicate in Today tabs.
+- **Per-Space Responsive Favorites (up to 20) & Deduplication:** Each Space has its own Favorites grid that scales cleanly from 1 to 20 tiles, and open Favorite or Pinned tabs never duplicate in Today tabs.
 - **Unlimited Nested Folders, Multi-Select & Drag-and-Drop:** Create collapsible folders inside folders, `Shift + Click` / `Cmd + Click` to multi-select Today tabs and drag or archive them together, click an active Pinned tab's title to rename inline, and collapse the Pinned section per Space.
-- **Arc Frosted Context Menus:** Right-click Favorites, Pinned tabs, Today tabs, Folders (*Turn into Space*, *Copy All Links*, *Change Icon*, *Duplicate*, *Move to*), or the Address Bar for full Arc-style menus.
-- **Split View & Little Arc Peek:** Right-click any tab for resizable side-by-side **Split View** (with `[🎛️]` Site Controls popover and double-pill sidebar capsules, plus native Firefox `splitViewId` pairing), and **`Shift + Click`** any link on a webpage to open it in a Little Arc Peek popup.
+- **Frosted Context Menus:** Right-click Favorites, Pinned tabs, Today tabs, Folders (*Turn into Space*, *Copy All Links*, *Change Icon*, *Duplicate*, *Move to*), or the Address Bar for full quick-action menus.
+- **Split View & Peek Windows:** Right-click any tab for resizable side-by-side **Split View** (with `[🎛️]` Site Controls popover and double-pill sidebar capsules, plus native Firefox `splitViewId` pairing), and **`Shift + Click`** any link on a webpage to open it in a Peek popup window.
 - **Spotlight Command Bar (`Alt + Shift + K`) & Archived Tabs Drawer (`📦`):** Jump to any tab, Space, Easel, or quick action from the keyboard, and search/restore archived tabs from the bottom-left Archive drawer.
 
-### ▣ Infinite Live Arc Easels
+### ▣ Infinite Live Easels
 - **Real-Time Live Web Captures:** Embedded live cropped views (clock tickers, dashboards, calendars) that update continuously in real time, with instant **● Live / Static** toggle, reload, and Play/Edit mode.
 - **Canvas Tools:** Pan & pinch-zoom, Text, Sticky Notes, Frames, Arrows, Freehand Pen, image upload & clipboard paste (`Cmd+V`), and JSON export/import.
 - **Import Existing Arc Easels:** Click **Import Arc** inside any Easel and paste a shared `https://arc.net/e/...` link to convert it into a native, editable Arcfy Easel (preserving positions, pastel shapes, text, images, and live web capture crops).
@@ -73,9 +73,9 @@
 - **One-Click Output:** Send straight to any Easel (or `+ New Easel`), **Copy** to clipboard, or **Save PNG**.
 
 ### 🎨 Arcfy Boosts Studio
-- **Arc-Style Floating Boost Panel** per website, auto-applied at `document_start`:
-  - **2D Draggable Color Pad** + **Light/Dark Invert (`💡`)**, **Contrast / Brightness / Saturation sliders (`🎛️`)**, and **Clear (`⊘`)**
-  - **4×5 Font Grid (20 Arc-inspired fonts)** with click-again to unselect back to original
+- **Floating Boost Panel** per website, auto-applied at `document_start`:
+  - **360° Concentric Rainbow Color Wheel** + **Light/Dark Toggle (`💡`)**, **Contrast / Brightness / Saturation sliders (`🎛️`)**, and **Clear (`⊘`)**
+  - **4×5 Font Grid (20 curated fonts)** with click-again to unselect back to original
   - **`Size`** (`90%–130%`) & **`Case`** (*Normal / lowercase / UPPERCASE / Capitalize*) toggles
   - **⚡ Zap Tool:** Click any annoying banner, sidebar, or clutter on a site to permanently hide it (with per-item Restore & Restore All)
   - **`{}` Custom CSS** live editor + `.arcfy-boost.json` export/import
@@ -89,7 +89,7 @@
 #### Permanent 1-Click Install *(Signed by Mozilla, with Automatic Updates)*
 1. Download **[arcfy-1.1.0.xpi](https://github.com/matheusmos929/arcfy/raw/main/arcfy-1.1.0.xpi)** (or drag-and-drop `arcfy-1.1.0.xpi` from this repo straight into Firefox).
 2. Click **Add** when Firefox prompts to install **Arcfy**. It stays installed permanently across restarts and updates automatically via Firefox!
-3. *(Optional, for the full frameless Arc look)* Install **[firefox/userChrome.css](https://github.com/matheusmos929/arcfy/raw/main/firefox/userChrome.css)**:
+3. *(Optional, for the full frameless look)* Install **[firefox/userChrome.css](https://github.com/matheusmos929/arcfy/raw/main/firefox/userChrome.css)**:
    - **macOS (Recommended, No Terminal Needed):**
      > **Why manual on macOS?** Newer macOS versions block Terminal from accessing `~/Library/Application Support/Firefox/Profiles` (`Operation not permitted`) unless Terminal has Full Disk Access, and macOS strips execute permissions from downloaded `.command` files.
      1. Download **[userChrome.css](https://github.com/matheusmos929/arcfy/raw/main/firefox/userChrome.css)** (or click **Download userChrome.css** in Arcfy's `★` Setup tab). Make sure the filename is exactly `userChrome.css` (no `(1)` suffix).
@@ -132,7 +132,7 @@ Then fully quit and reopen Firefox!
 1. Open **`edge://extensions`** (Edge) or **`chrome://extensions`** (Chrome).
 2. Enable **Developer mode**.
 3. Click **Load unpacked** and select the **root repository folder** (the folder containing `manifest.json`).
-4. Click the **Arcfy** toolbar icon to open the sidebar (on Edge, click the bottom-right sidebar pin icon to switch to the **Left-Edge Arc Sidebar Drawer**; on Chrome, you can also set *Appearance → Side panel → Show on left*).
+4. Click the **Arcfy** toolbar icon to open the sidebar (on Edge, click the bottom-right sidebar pin icon to switch to the **Left-Edge Sidebar Drawer**; on Chrome, you can also set *Appearance → Side panel → Show on left*).
 
 ---
 
@@ -193,6 +193,8 @@ All shortcuts can be customized in `about:addons` (click the top-right gear `⚙
 
 ---
 
-## License
+## License & Disclaimer
 
 MIT License. See [LICENSE](LICENSE) for details.
+
+*Arcfy is an independent, community-built open-source project and is not affiliated with, endorsed by, or sponsored by The Browser Company of New York Inc. or Mozilla. All trademarks belong to their respective owners.*

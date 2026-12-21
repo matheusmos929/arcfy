@@ -500,7 +500,7 @@ function openFavoriteContextMenu(e, fav, space) {
       action: () => openInSplitView(fav.url)
     },
     {
-      label: 'Open in Little Arc',
+      label: 'Open in Peek Window',
       action: () => {
         chrome.runtime.sendMessage({ type: 'ARC_OPEN_PEEK', url: fav.url });
       }
@@ -666,7 +666,7 @@ function openTodayTabContextMenu(e, tab, space, spaceTabs, tabIndex) {
       action: () => openInSplitView(tab.url)
     },
     {
-      label: 'Open in Little Arc',
+      label: 'Open in Peek Window',
       action: () => {
         if (tab.url) chrome.runtime.sendMessage({ type: 'ARC_OPEN_PEEK', url: tab.url });
       }
@@ -1144,7 +1144,7 @@ function openPinnedContextMenu(e, space, item, titleEl) {
             action: () => openInSplitView(item.url)
           },
           {
-            label: 'Open in Little Arc',
+            label: 'Open in Peek Window',
             action: () => {
               if (item.url) chrome.runtime.sendMessage({ type: 'ARC_OPEN_PEEK', url: item.url });
             }
@@ -1739,7 +1739,7 @@ function renderSpaceContent() {
     const peekBtn = document.createElement('button');
     peekBtn.className = 'row-btn';
     peekBtn.textContent = '◱';
-    peekBtn.title = 'Open in Little Arc popup';
+    peekBtn.title = 'Open in Peek Window';
     peekBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (tab.url) {

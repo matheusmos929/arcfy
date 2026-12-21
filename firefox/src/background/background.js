@@ -36,14 +36,15 @@ export async function ensureSpaceContainers(state) {
       : null;
 
     if (!match) {
-      const targetName = `Arc: ${space.name}`;
-      match = existing.find((c) => c.name === targetName);
+      const targetName = `Arcfy: ${space.name}`;
+      const legacyName = `Arc: ${space.name}`;
+      match = existing.find((c) => c.name === targetName || c.name === legacyName);
     }
 
     if (!match) {
       try {
         match = await api.contextualIdentities.create({
-          name: `Arc: ${space.name}`,
+          name: `Arcfy: ${space.name}`,
           color,
           icon: 'circle'
         });
@@ -51,9 +52,9 @@ export async function ensureSpaceContainers(state) {
       } catch {
         match = null;
       }
-    } else if (match.name !== `Arc: ${space.name}` || match.color !== color) {
+    } else if (match.name !== `Arcfy: ${space.name}` || match.color !== color) {
       api.contextualIdentities
-        .update(match.cookieStoreId, { name: `Arc: ${space.name}`, color })
+        .update(match.cookieStoreId, { name: `Arcfy: ${space.name}`, color })
         .catch(() => {});
     }
 

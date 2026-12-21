@@ -139,7 +139,7 @@ export function getDefaultState() {
             y: 90,
             w: 440,
             h: 110,
-            text: 'Welcome to Arc Easels',
+            text: 'Welcome to Arcfy Easels',
             fontSize: 32,
             fontWeight: 700,
             color: '#f4f4f8',

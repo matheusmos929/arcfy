@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arcfy Split View</title>
+  <link rel="stylesheet" href="split.css" />
+</head>
+<body>
+  <div id="split-root" class="split-root">
+    <section class="split-pane" data-pane="left">
+      <header class="pane-bar">
+        <form class="pane-url-form" data-pane="left">
+          <input type="text" class="pane-url-input" placeholder="Enter URL or search..." autocomplete="off" spellcheck="false" />
+        </form>
+        <div class="pane-actions">
+          <button type="button" class="pane-btn" data-action="reload" title="Reload pane">↻</button>
+          <button type="button" class="pane-btn" data-action="swap" title="Swap left & right panes">⇄</button>
+          <button type="button" class="pane-btn" data-action="popout" title="Open in full tab">↗</button>
+          <button type="button" class="pane-btn" data-action="close" title="Close this pane">×</button>
+        </div>
+      </header>
+      <div class="pane-body">
+        <iframe class="pane-frame" name="arc-easel-live-frame" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </section>
+
+    <div id="split-divider" class="split-divider" title="Drag to resize · Double-click to reset 50/50"></div>
+
+    <section class="split-pane" data-pane="right">
+      <header class="pane-bar">
+        <form class="pane-url-form" data-pane="right">
+          <input type="text" class="pane-url-input" placeholder="Enter URL or search..." autocomplete="off" spellcheck="false" />
+        </form>
+        <div class="pane-actions">
+          <button type="button" class="pane-btn" data-action="reload" title="Reload pane">↻</button>
+          <button type="button" class="pane-btn" data-action="popout" title="Open in full tab">↗</button>
+          <button type="button" class="pane-btn" data-action="close" title="Close this pane">×</button>
+        </div>
+      </header>
+      <div class="pane-body">
+        <iframe class="pane-frame" name="arc-easel-live-frame" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="split.js"></script>
+</body>
+</html>

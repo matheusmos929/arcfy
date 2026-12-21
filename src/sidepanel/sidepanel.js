@@ -365,6 +365,23 @@ function findFavoriteLiveTab(fav) {
   );
 }
 
+function openInSplitView(targetUrl) {
+  if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) {
+    showToast('Open a webpage to use Split View');
+    return;
+  }
+  const activeTab = liveTabs.find((t) => t.id === activeTabId);
+  const currentUrl = activeTab?.url && /^https?:\/\//i.test(activeTab.url) ? activeTab.url : '';
+  const left = currentUrl && normalizeUrlForMatch(currentUrl) !== normalizeUrlForMatch(targetUrl)
+    ? currentUrl
+    : targetUrl;
+  const right = left === targetUrl ? 'https://www.google.com' : targetUrl;
+  const splitUrl = chrome.runtime.getURL(
+    `src/split/split.html?left=${encodeURIComponent(left)}&right=${encodeURIComponent(right)}`
+  );
+  chrome.tabs.create({ url: splitUrl });
+}
+
 function openFavoriteContextMenu(e, fav, space) {
   e.preventDefault();
   e.stopPropagation();
@@ -472,6 +489,10 @@ function openFavoriteContextMenu(e, fav, space) {
       }
     },
     { sep: true },
+    {
+      label: 'Open in Split View',
+      action: () => openInSplitView(fav.url)
+    },
     {
       label: 'Open in Little Arc',
       action: () => {
@@ -634,6 +655,10 @@ function openTodayTabContextMenu(e, tab, space, spaceTabs, tabIndex) {
       }
     },
     { sep: true },
+    {
+      label: 'Open in Split View',
+      action: () => openInSplitView(tab.url)
+    },
     {
       label: 'Open in Little Arc',
       action: () => {
@@ -1099,6 +1124,10 @@ function openPinnedContextMenu(e, space, item, titleEl) {
             ]
           },
           { sep: true },
+          {
+            label: 'Open in Split View',
+            action: () => openInSplitView(item.url)
+          },
           {
             label: 'Open in Little Arc',
             action: () => {

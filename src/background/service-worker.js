@@ -10,8 +10,14 @@ const LIVE_CAPTURE_RULE_ID = 9001;
 async function syncLiveCaptureRules() {
   try {
     const easelPrefix = chrome.runtime.getURL('src/easel/easel.html');
-    const tabs = await chrome.tabs.query({ url: `${easelPrefix}*` });
-    const tabIds = tabs.map((t) => t.id).filter((id) => typeof id === 'number');
+    const splitPrefix = chrome.runtime.getURL('src/split/split.html');
+    const [easelTabs, splitTabs] = await Promise.all([
+      chrome.tabs.query({ url: `${easelPrefix}*` }),
+      chrome.tabs.query({ url: `${splitPrefix}*` })
+    ]);
+    const tabIds = [...easelTabs, ...splitTabs]
+      .map((t) => t.id)
+      .filter((id) => typeof id === 'number');
 
     const addRules =
       tabIds.length > 0

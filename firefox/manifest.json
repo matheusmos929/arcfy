@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Arcfy",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Native Left Sidebar, Container-isolated Spaces with independent logins, nested Folders, Live Arc Easels, Capture editor, and Boosts.",
   "browser_specific_settings": {
     "gecko": {

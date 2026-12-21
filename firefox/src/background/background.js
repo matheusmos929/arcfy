@@ -159,8 +159,14 @@ async function syncLiveCaptureRules() {
   if (!api.declarativeNetRequest?.updateSessionRules) return;
   try {
     const easelPrefix = api.runtime.getURL('src/easel/easel.html');
-    const tabs = await api.tabs.query({ url: `${easelPrefix}*` });
-    const tabIds = tabs.map((t) => t.id).filter((id) => typeof id === 'number');
+    const splitPrefix = api.runtime.getURL('src/split/split.html');
+    const [easelTabs, splitTabs] = await Promise.all([
+      api.tabs.query({ url: `${easelPrefix}*` }),
+      api.tabs.query({ url: `${splitPrefix}*` })
+    ]);
+    const tabIds = [...easelTabs, ...splitTabs]
+      .map((t) => t.id)
+      .filter((id) => typeof id === 'number');
 
     const addRules =
       tabIds.length > 0

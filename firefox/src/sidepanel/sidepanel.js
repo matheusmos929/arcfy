@@ -413,6 +413,23 @@ function findFavoriteLiveTab(fav, space) {
   );
 }
 
+function openInSplitView(targetUrl) {
+  if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) {
+    showToast('Open a webpage to use Split View');
+    return;
+  }
+  const activeTab = liveTabs.find((t) => t.id === activeTabId);
+  const currentUrl = activeTab?.url && /^https?:\/\//i.test(activeTab.url) ? activeTab.url : '';
+  const left = currentUrl && normalizeUrlForMatch(currentUrl) !== normalizeUrlForMatch(targetUrl)
+    ? currentUrl
+    : targetUrl;
+  const right = left === targetUrl ? 'https://www.google.com' : targetUrl;
+  const splitUrl = chrome.runtime.getURL(
+    `src/split/split.html?left=${encodeURIComponent(left)}&right=${encodeURIComponent(right)}`
+  );
+  createSpaceTab(splitUrl);
+}
+
 function openFavoriteContextMenu(e, fav, space) {
   e.preventDefault();
   e.stopPropagation();
@@ -520,6 +537,10 @@ function openFavoriteContextMenu(e, fav, space) {
       }
     },
     { sep: true },
+    {
+      label: 'Open in Split View',
+      action: () => openInSplitView(fav.url)
+    },
     {
       label: 'Open in Little Arc',
       action: () => {
@@ -687,6 +708,10 @@ function openTodayTabContextMenu(e, tab, space, spaceTabs, tabIndex) {
       }
     },
     { sep: true },
+    {
+      label: 'Open in Split View',
+      action: () => openInSplitView(tab.url)
+    },
     {
       label: 'Open in Little Arc',
       action: () => {
@@ -1160,6 +1185,10 @@ function openPinnedContextMenu(e, space, item, titleEl) {
           },
           { sep: true },
           {
+            label: 'Open in Split View',
+            action: () => openInSplitView(item.url)
+          },
+          {
             label: 'Open in Little Arc',
             action: () => {
               if (item.url) chrome.runtime.sendMessage({ type: 'ARC_OPEN_PEEK', url: item.url });
@@ -1626,8 +1655,56 @@ function renderSpaceContent() {
     .map((id) => liveTabs.find((t) => t.id === id))
     .filter((t) => t && !isFavoriteTab(t, spaceFavs) && !isPinnedTab(t, space));
 
+  const NONE_SPLIT = typeof chrome.tabs?.SPLIT_VIEW_ID_NONE === 'number' ? chrome.tabs.SPLIT_VIEW_ID_NONE : -1;
+  const renderedSplitIds = new Set();
+
   for (let tabIdx = 0; tabIdx < spaceTabs.length; tabIdx++) {
     const tab = spaceTabs[tabIdx];
+    const hasSplit = typeof tab.splitViewId === 'number' && tab.splitViewId !== NONE_SPLIT && tab.splitViewId >= 0;
+    if (hasSplit) {
+      if (renderedSplitIds.has(tab.splitViewId)) continue;
+      const paired = spaceTabs.filter((t) => t.splitViewId === tab.splitViewId);
+      if (paired.length >= 2) {
+        renderedSplitIds.add(tab.splitViewId);
+        const pairEl = document.createElement('div');
+        pairEl.className = `split-tab-pair${paired.some((p) => p.id === activeTabId) ? ' has-active' : ''}`;
+        paired.slice(0, 2).forEach((pt, idx) => {
+          if (idx > 0) {
+            const div = document.createElement('div');
+            div.className = 'split-tab-divider';
+            pairEl.appendChild(div);
+          }
+          const half = document.createElement('div');
+          half.className = `split-tab-half${pt.id === activeTabId ? ' active' : ''}`;
+          const ov = getTabOverride(pt.id);
+          const ic = document.createElement('span');
+          ic.className = 'tab-favicon';
+          if (ov?.customIcon) {
+            ic.textContent = ov.customIcon;
+          } else if (pt.favIconUrl) {
+            const img = document.createElement('img');
+            img.src = pt.favIconUrl;
+            ic.appendChild(img);
+          } else {
+            ic.textContent = '○';
+          }
+          half.appendChild(ic);
+          const tl = document.createElement('span');
+          tl.className = 'tab-title';
+          tl.textContent = ov?.title || pt.title || pt.url || 'Tab';
+          half.appendChild(tl);
+          half.addEventListener('click', () => chrome.tabs.update(pt.id, { active: true }));
+          half.addEventListener('contextmenu', (e) => {
+            const pIdx = spaceTabs.findIndex((x) => x.id === pt.id);
+            openTodayTabContextMenu(e, pt, space, spaceTabs, pIdx);
+          });
+          pairEl.appendChild(half);
+        });
+        todayList.appendChild(pairEl);
+        continue;
+      }
+    }
+
     const override = getTabOverride(tab.id);
     const row = document.createElement('div');
     row.className = `tab-row${tab.id === activeTabId ? ' active' : ''}`;

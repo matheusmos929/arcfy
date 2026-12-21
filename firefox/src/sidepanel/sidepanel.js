@@ -940,7 +940,7 @@ function renderFavorites() {
       const item = findInTree(space.pinned, dragPayload.itemId)?.item;
       if (!item || item.type !== 'tab' || !item.url) return;
       if (spaceFavs.some((f) => normalizeUrlForMatch(f.url) === normalizeUrlForMatch(item.url))) {
-        removeFromTree(space.pinned, dragPayload.itemId);
+        removePinnedItem(space, dragPayload.itemId);
         await saveState(state);
         renderSpaceContent();
         showToast('Already in Space Favorites');
@@ -950,12 +950,14 @@ function renderFavorites() {
         showToast('Favorites is full (max 20)');
         return;
       }
-      removeFromTree(space.pinned, dragPayload.itemId);
+      removePinnedItem(space, dragPayload.itemId);
       spaceFavs.push({
         id: uid('fav'),
         title: item.title || item.url,
         url: item.url,
-        favicon: item.favicon || ''
+        favicon: item.favicon || '',
+        customIcon: item.customIcon || '',
+        tabId: item.tabId
       });
       await saveState(state);
       renderSpaceContent();
@@ -1118,7 +1120,7 @@ function renderFavorites() {
     }
   } else {
     favoritesGrid.classList.remove('is-dismissed');
-    const cols = favs.length <= 3 ? favs.length : favs.length <= 6 ? 3 : 4;
+    const cols = favs.length <= 3 ? favs.length : favs.length <= 9 ? 3 : 4;
     favoritesGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
   }
 }
@@ -1627,12 +1629,6 @@ function buildFolderGroup(space, folder, parentList) {
       renderSpaceContent();
     }
   });
-
-  const chevron = document.createElement('span');
-  chevron.className = 'folder-chevron';
-  chevron.textContent = folder.collapsed ? '▸' : '▾';
-  chevron.style.cssText = 'font-size:10px;opacity:0.55;width:9px;text-align:center;flex-shrink:0;';
-  row.appendChild(chevron);
 
   const glyph = document.createElement('span');
   glyph.className = 'folder-glyph';

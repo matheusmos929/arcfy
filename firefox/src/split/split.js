@@ -204,10 +204,43 @@ divider.addEventListener('dblclick', () => {
   rightPane.style.flex = '1 1 50%';
 });
 
+async function ensureSplitHostPermission() {
+  if (!api?.permissions?.contains) return;
+  try {
+    const hasAll = await api.permissions.contains({ origins: ['<all_urls>'] });
+    if (hasAll) return;
+    const bar = document.createElement('div');
+    bar.style.cssText =
+      'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(30,32,48,0.96);border:1px solid rgba(129,140,248,0.5);color:#f4f4f8;font-size:12.5px;box-shadow:0 10px 30px rgba(0,0,0,0.45);';
+    const msg = document.createElement('span');
+    msg.textContent = 'Enable site permission so Split View can load protected sites.';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Enable';
+    btn.style.cssText =
+      'border:none;border-radius:999px;padding:5px 12px;background:#6366f1;color:#fff;font-size:12px;font-weight:600;cursor:pointer;';
+    btn.addEventListener('click', async () => {
+      const granted = await api.permissions.request({ origins: ['<all_urls>'] }).catch(() => false);
+      if (granted) {
+        bar.remove();
+        await api.runtime.sendMessage({ type: 'ARC_SYNC_LIVE_RULES' }).catch(() => {});
+        setPaneUrl('left', leftUrl);
+        setPaneUrl('right', rightUrl);
+      }
+    });
+    bar.appendChild(msg);
+    bar.appendChild(btn);
+    document.body.appendChild(bar);
+  } catch {
+    // Ignore
+  }
+}
+
 bindPane('left', leftPane);
 bindPane('right', rightPane);
 (async () => {
   await api.runtime.sendMessage({ type: 'ARC_SYNC_LIVE_RULES' }).catch(() => {});
+  ensureSplitHostPermission();
   setPaneUrl('left', leftUrl);
   setPaneUrl('right', rightUrl);
 })();

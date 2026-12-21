@@ -839,8 +839,43 @@ async function init() {
   easel = state.easels[easelId];
   titleInput.value = easel.title;
   document.title = `${easel.title} · Arc Easel`;
+async function ensureHostPermissionBanner() {
+  const api = globalThis.browser || globalThis.chrome;
+  if (!api?.permissions?.contains) return;
+  try {
+    const hasAll = await api.permissions.contains({ origins: ['<all_urls>'] });
+    if (hasAll) return;
+    if (document.getElementById('arcfy-perm-banner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'arcfy-perm-banner';
+    bar.style.cssText =
+      'position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(30,32,48,0.96);border:1px solid rgba(129,140,248,0.5);color:#f4f4f8;font-size:12.5px;box-shadow:0 10px 30px rgba(0,0,0,0.45);';
+    const msg = document.createElement('span');
+    msg.textContent = 'Firefox needs site permission to embed live sites like Outlook.';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Enable Live Views';
+    btn.style.cssText =
+      'border:none;border-radius:999px;padding:5px 12px;background:#6366f1;color:#fff;font-size:12px;font-weight:600;cursor:pointer;';
+    btn.addEventListener('click', async () => {
+      const granted = await api.permissions.request({ origins: ['<all_urls>'] }).catch(() => false);
+      if (granted) {
+        bar.remove();
+        await chrome.runtime.sendMessage({ type: 'ARC_SYNC_LIVE_RULES' }).catch(() => {});
+        renderItems();
+      }
+    });
+    bar.appendChild(msg);
+    bar.appendChild(btn);
+    document.body.appendChild(bar);
+  } catch {
+    // Ignore
+  }
+}
+
   viewport.classList.toggle('show-grid', easel.grid !== false);
   await chrome.runtime.sendMessage({ type: 'ARC_SYNC_LIVE_RULES' }).catch(() => {});
+  ensureHostPermissionBanner();
   renderSwatches();
   renderItems();
   renderVectors();

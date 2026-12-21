@@ -322,12 +322,17 @@ function isFavoriteTab(tab, favs) {
 }
 
 let activeCtxMenu = null;
+let lastCtxMenuAt = 0;
 
 function closeContextMenu() {
   if (activeCtxMenu) {
     activeCtxMenu.remove();
     activeCtxMenu = null;
   }
+}
+
+function isNonPrimaryOrCtxClick(e) {
+  return e.button !== 0 || e.ctrlKey || Date.now() - lastCtxMenuAt < 300;
 }
 
 document.addEventListener('click', closeContextMenu);
@@ -338,6 +343,7 @@ window.addEventListener('blur', closeContextMenu);
 
 function openArcContextMenu(x, y, entries) {
   closeContextMenu();
+  lastCtxMenuAt = Date.now();
   const menu = document.createElement('div');
   menu.className = 'arc-ctx-menu';
   menu.addEventListener('click', (e) => e.stopPropagation());
@@ -919,7 +925,8 @@ function renderFavorites() {
     });
     tile.appendChild(rem);
 
-    tile.addEventListener('click', async () => {
+    tile.addEventListener('click', async (e) => {
+      if (isNonPrimaryOrCtxClick(e)) return;
       const space = getActiveSpace();
       const favNorm = normalizeUrlForMatch(fav.url);
       const existing = liveTabs.find(
@@ -1352,7 +1359,8 @@ function buildPinnedItemRow(space, item, parentList) {
   actions.appendChild(unpin);
   row.appendChild(actions);
 
-  row.addEventListener('click', async () => {
+  row.addEventListener('click', async (e) => {
+    if (isNonPrimaryOrCtxClick(e)) return;
     if (isEasel) {
       openEasel(item.easelId);
     } else {
@@ -1693,7 +1701,10 @@ function renderSpaceContent() {
           tl.className = 'tab-title';
           tl.textContent = ov?.title || pt.title || pt.url || 'Tab';
           half.appendChild(tl);
-          half.addEventListener('click', () => chrome.tabs.update(pt.id, { active: true }));
+          half.addEventListener('click', (e) => {
+            if (isNonPrimaryOrCtxClick(e)) return;
+            chrome.tabs.update(pt.id, { active: true });
+          });
           half.addEventListener('contextmenu', (e) => {
             const pIdx = spaceTabs.findIndex((x) => x.id === pt.id);
             openTodayTabContextMenu(e, pt, space, spaceTabs, pIdx);
@@ -1818,7 +1829,8 @@ function renderSpaceContent() {
     actions.append(peekBtn, pinBtn, closeBtn);
     row.appendChild(actions);
 
-    row.addEventListener('click', () => {
+    row.addEventListener('click', (e) => {
+      if (isNonPrimaryOrCtxClick(e)) return;
       chrome.tabs.update(tab.id, { active: true });
     });
 

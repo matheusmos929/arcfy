@@ -1939,6 +1939,85 @@ document.getElementById('btn-nav-reload')?.addEventListener('click', () => {
 // ---------------------------------------------------------------------------
 // Actions & Controls
 // ---------------------------------------------------------------------------
+omniboxForm.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  const activeTab = liveTabs.find((t) => t.id === activeTabId);
+  const url = activeTab?.url || '';
+  const hasWebUrl = Boolean(url && /^https?:\/\//i.test(url));
+
+  openArcContextMenu(e.clientX, e.clientY, [
+    {
+      label: 'Copy URL',
+      hint: '⇧⌘C',
+      disabled: !url,
+      action: async () => {
+        if (!url) return;
+        await navigator.clipboard.writeText(url).catch(() => {});
+        showToast('URL copied');
+      }
+    },
+    {
+      label: 'Copy Clean URL',
+      disabled: !hasWebUrl,
+      action: async () => {
+        if (!hasWebUrl) return;
+        let clean = url;
+        try {
+          const u = new URL(url);
+          for (const key of [...u.searchParams.keys()]) {
+            if (/^(utm_|fbclid|gclid|mc_cid|mc_eid|ref|igshid|si)$/i.test(key)) {
+              u.searchParams.delete(key);
+            }
+          }
+          clean = u.toString();
+        } catch {}
+        await navigator.clipboard.writeText(clean).catch(() => {});
+        showToast('Clean URL copied');
+      }
+    },
+    { sep: true },
+    {
+      label: 'Capture...',
+      disabled: !hasWebUrl,
+      action: () => {
+        chrome.runtime.sendMessage({ type: 'ARC_TRIGGER_CAPTURE' }).catch(() => {});
+      }
+    },
+    {
+      label: 'Capture Visible Page',
+      disabled: !hasWebUrl,
+      action: async () => {
+        try {
+          const dataUrl = await chrome.tabs.captureVisibleTab(null, { format: 'png' });
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = `arcfy-capture-${Date.now()}.png`;
+          a.click();
+          showToast('Saved page capture');
+        } catch {
+          showToast('Could not capture this page');
+        }
+      }
+    },
+    { sep: true },
+    {
+      label: 'Boost this Site',
+      disabled: !hasWebUrl,
+      action: () => {
+        chrome.runtime.sendMessage({ type: 'ARC_OPEN_BOOSTS' }).catch(() => {});
+      }
+    },
+    {
+      label: 'Reload Page',
+      disabled: !activeTabId,
+      action: () => {
+        if (activeTabId) chrome.tabs.reload(activeTabId);
+      }
+    }
+  ]);
+});
+
 omniboxForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const raw = omniboxInput.value.trim();
